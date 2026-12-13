@@ -36,8 +36,8 @@ android {
         applicationId = "org.fetchbird.android.forkbyfox"
         minSdk = 29
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.0.0"
+        versionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 11
+        versionName = providers.gradleProperty("versionName").orNull ?: "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -46,7 +46,8 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "x86_64")
+            // CI 只出 arm64 时可以传 -Pabis=arm64-v8a
+            include(*(providers.gradleProperty("abis").orNull ?: "arm64-v8a,x86_64").split(',').toTypedArray())
             isUniversalApk = false
         }
     }

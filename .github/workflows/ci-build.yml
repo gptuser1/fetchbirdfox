@@ -1,0 +1,170 @@
+name: ci-build
+
+# ============================================================
+# 自用出包工作流（唯一规范）
+# ------------------------------------------------------------
+# 以后所有自用的包都从这个 workflow 出，统一叫 ci-build。
+# workflow 名称固定为 ci-build，文件名固定为 ci-build.yml，不要改。
+#
+# 为什么要用这套（动机）：
+#   1. GitHub Actions 环境的优势：云端现成环境、配置快、硬件和并行度远超本地，
+#      本地慢编译的活交给 CI，不用在自己的机器上折腾构建工具链。
+#   2. ci-latest 固定产物路径 + 不新增 release tag：滚动 tag 永远指向最新产物，
+#      配合固定产物名得到恒定的下载链接；每次构建只覆盖旧资产，不堆一堆版本 tag。
+#   3. prerelease / release 产物可加速下载：发布到 release 页面后，资产走 GitHub CDN，
+#      可借公共镜像/代理加速下载；比 Actions artifacts（过期、要登录）更适合分发。
+#      ci-latest 标 pre-release 与正式 release 共用这条分发通道。
+#
+# 核心设计：
+#   1. 手动触发（workflow_dispatch）
+#      - 可填 tag：发布到该指定 tag
+#      - 留空：更新滚动 tag `ci-latest`（预览版，始终指向最新产物）
+#   2. 自动触发（push tag）
+#      - 推送 v* 形式的 tag（如 v1.0.1）时自动运行
+#
+# Tag 选择优先级（在 Publish step 中实现）：
+#   ① inputs.tag      —— 手动传入，最高优先
+#   ② GITHUB_REF_NAME —— tag push 时的 tag 名
+#   ③ ci-latest       —— 都没有时的兜底滚动 tag
+#
+# 版本号机制：
+#   1. versionCode = 0x000000ff + github.run_number（255 + 构建号，从 256 起）。
+#      run_number 在本 workflow 内严格递增、永不倒退，故 versionCode 单调。
+#   2. versionName = git describe --tags --always --long + -ci.<build>。
+#   3. Android 侧由 -PversionCode / -PversionName 注入，见 app/build.gradle.kts。
+#   4. Checkout 用 fetch-depth: 0，让 describe 拿到完整历史和 tag。
+#
+# 发布策略（在 Publish step 中实现）：
+#   - 先 gh release view "$TAG" 判断 tag 是否存在
+#   - 已存在 → gh release upload 上传资产（带 --clobber 覆盖），再 gh release edit 更新说明
+#   - 不存在 → gh release create 新建 release
+#   - 资产 = 产物文件 + 同名 .sha256 校验文件
+#   - ci-latest → 加 --prerelease 标记；显式 tag / v* → 不加
+#
+# 本项目适配：
+#   - Gradle 工程在 android/ 子目录，产物是 arm64-v8a 的 release APK；
+#   - Rust 侧 .so 已提交在 jniLibs，构建不需要 Rust 工具链；
+#   - 签名用仓库自带的共享 debug keystore（ci/debug.keystore），
+#     通过 FETCHBIRD_STORE_FILE 等环境变量交给 gradle，保证每次产物证书一致；
+#   - 产物名固定为 fetchbirdfox-arm64-v8a-ci-latest.apk。
+# ============================================================
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag; leave empty to update ci-latest"
+        required: false
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+# 同一 ref 上并发 run 时取消旧的，避免产物互相覆盖
+concurrency:
+  group: ci-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # versionCode = 255 + run_number，versionName = git describe + -ci.<build>
+      - name: Derive version
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          RUN_NUMBER="${RUN_NUMBER:-1}"
+          VERSION_CODE=$(( 0x000000ff + RUN_NUMBER ))
+          DESC="$(git describe --tags --always --long --abbrev=8 2>/dev/null || echo "nogit")"
+          VERSION_NAME="${DESC}-ci.${RUN_NUMBER}"
+          echo "VERSION_CODE=$VERSION_CODE"
+          echo "VERSION_NAME=$VERSION_NAME"
+          {
+            echo "VERSION_CODE=$VERSION_CODE"
+            echo "VERSION_NAME=$VERSION_NAME"
+          } >> "$GITHUB_ENV"
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      # app/build.gradle.kts 读到这些环境变量就启用 signingConfigs.release，
+      # keystore 随仓库提交，保证每次 CI 产物签名一致、可覆盖安装。
+      - name: Build release APKs
+        working-directory: android
+        env:
+          FETCHBIRD_STORE_FILE: ${{ github.workspace }}/ci/debug.keystore
+          FETCHBIRD_STORE_PASSWORD: android
+          FETCHBIRD_KEY_ALIAS: androiddebugkey
+          FETCHBIRD_KEY_PASSWORD: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon \
+            -Pabis=arm64-v8a \
+            -PversionCode="$VERSION_CODE" \
+            -PversionName="$VERSION_NAME"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+          VERSION_NAME: ${{ env.VERSION_NAME }}
+          VERSION_CODE: ${{ env.VERSION_CODE }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "${INPUT_TAG:-}" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="ci-latest"
+          fi
+          echo "publishing to $TAG"
+
+          STAGE="$(mktemp -d)"
+          cp android/app/build/outputs/apk/release/app-arm64-v8a-release.apk \
+            "$STAGE/fetchbirdfox-arm64-v8a-ci-latest.apk"
+          ( cd "$STAGE" && for f in *.apk; do sha256sum "$f" > "$f.sha256"; done )
+
+          mkdir -p "$STAGE/assets"
+          mv "$STAGE"/*.apk "$STAGE"/*.sha256 "$STAGE/assets/"
+
+          cat > "$STAGE/notes.md" <<EOF
+          - Version: ${VERSION_NAME} (versionCode ${VERSION_CODE})
+          - ABIs: arm64-v8a
+          EOF
+
+          PRERELEASE=""
+          if [ "$TAG" = "ci-latest" ]; then
+            PRERELEASE="--prerelease"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$STAGE"/assets/* --clobber
+            gh release edit "$TAG" --notes-file "$STAGE/notes.md"
+          else
+            gh release create "$TAG" "$STAGE"/assets/* \
+              --title "fetchbirdfox $TAG" \
+              --notes-file "$STAGE/notes.md" \
+              $PRERELEASE
+          fi
