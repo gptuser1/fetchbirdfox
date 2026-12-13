@@ -49,12 +49,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.fetchbird.android.R
 import org.fetchbird.android.core.security.ScopedCookie
 import org.fetchbird.android.ui.components.ConfirmationDialog
 import org.fetchbird.android.ui.components.FetchBirdCard
@@ -102,9 +104,9 @@ fun AuthVaultScreen(
 
     if (showPurgeConfirm) {
         ConfirmationDialog(
-            title = "Clear saved site data?",
-            message = "Remove saved credentials and cookies for $host?",
-            confirmLabel = "Clear data",
+            title = stringResource(R.string.auth_vault_purge_title),
+            message = stringResource(R.string.auth_vault_purge_msg, host),
+            confirmLabel = stringResource(R.string.auth_vault_purge_confirm),
             isDestructive = true,
             onConfirm = {
                 onPurgeDomain(host)
@@ -117,7 +119,7 @@ fun AuthVaultScreen(
     Scaffold(
         containerColor = FetchbirdTokens.Background,
         topBar = {
-            FetchbirdStackTopBar(title = "Saved logins & cookies", onBack = onBack)
+            FetchbirdStackTopBar(title = stringResource(R.string.settings_saved_logins_title), onBack = onBack)
         }
     ) { innerPadding ->
         LazyColumn(
@@ -140,7 +142,7 @@ fun AuthVaultScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = FetchBirdSpacing.Sm)) {
-                                Text("Site host", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                                Text(stringResource(R.string.auth_vault_site_host), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                                 Text(host, style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Surface(
@@ -179,7 +181,7 @@ fun AuthVaultScreen(
                                 ) {
                                     Icon(Icons.Outlined.GppMaybe, contentDescription = null, tint = FetchbirdTokens.OnErrorContainer, modifier = Modifier.size(18.dp))
                                     Text(
-                                        text = "Unencrypted HTTP connection. Enable HTTPS to transmit credentials safely.",
+                                        text = stringResource(R.string.auth_vault_insecure_warning),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.OnErrorContainer
                                     )
@@ -194,7 +196,7 @@ fun AuthVaultScreen(
             item(key = "vault_creds", contentType = "creds") {
                 FetchBirdCard(contentPadding = PaddingValues(FetchBirdSpacing.Lg)) {
                     Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Md)) {
-                        Text("Credentials", style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
+                        Text(stringResource(R.string.auth_vault_credentials), style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
 
                         Surface(
                             color = FetchbirdTokens.SurfaceContainer,
@@ -234,19 +236,19 @@ fun AuthVaultScreen(
 
                         when (activeTab) {
                             0 -> {
-                                VaultInputField("Host", host, { host = it }, Icons.Outlined.Shield)
-                                VaultInputField("Username", username, { username = it }, Icons.Outlined.Person)
-                                VaultSecretField("Password", password, { password = it }, passwordVisible) { passwordVisible = !passwordVisible }
+                                VaultInputField(stringResource(R.string.auth_vault_field_host), host, { host = it }, Icons.Outlined.Shield)
+                                VaultInputField(stringResource(R.string.auth_vault_field_username), username, { username = it }, Icons.Outlined.Person)
+                                VaultSecretField(stringResource(R.string.auth_vault_field_password), password, { password = it }, passwordVisible) { passwordVisible = !passwordVisible }
                             }
                             1 -> {
-                                VaultInputField("Host", host, { host = it }, Icons.Outlined.Shield)
-                                VaultSecretField("Bearer token", bearerToken, { bearerToken = it }, passwordVisible) { passwordVisible = !passwordVisible }
+                                VaultInputField(stringResource(R.string.auth_vault_field_host), host, { host = it }, Icons.Outlined.Shield)
+                                VaultSecretField(stringResource(R.string.auth_vault_field_bearer_token), bearerToken, { bearerToken = it }, passwordVisible) { passwordVisible = !passwordVisible }
                             }
                             else -> {
-                                VaultInputField("Cookie name", cookieName, { cookieName = it }, Icons.Outlined.Cookie)
-                                VaultInputField("Cookie value", cookieValue, { cookieValue = it }, Icons.Outlined.Lock)
+                                VaultInputField(stringResource(R.string.auth_vault_field_cookie_name), cookieName, { cookieName = it }, Icons.Outlined.Cookie)
+                                VaultInputField(stringResource(R.string.auth_vault_field_cookie_value), cookieValue, { cookieValue = it }, Icons.Outlined.Lock)
                                 SecondaryButton(
-                                    text = "Add scoped cookie",
+                                    text = stringResource(R.string.auth_vault_add_cookie),
                                     enabled = cookieName.isNotBlank(),
                                     onClick = {
                                         onAddCookie(ScopedCookie(cookieName.trim(), cookieValue.trim(), host, "/", isSecure = isTls, isHttpOnly = true))
@@ -263,18 +265,18 @@ fun AuthVaultScreen(
 
             // Storage & Security Settings
             item(key = "vault_security", contentType = "settings") {
-                SettingsGroup(title = "Credential protection") {
+                SettingsGroup(title = stringResource(R.string.auth_vault_protection_group)) {
                     SettingsToggleRow(
-                        title = "Remember in Android Keystore",
-                        subtitle = "Encrypt saved credentials on device using AES-256-GCM",
+                        title = stringResource(R.string.auth_vault_keystore_title),
+                        subtitle = stringResource(R.string.auth_vault_keystore_desc),
                         checked = rememberInKeystore,
                         onCheckedChange = { rememberInKeystore = it }
                     )
                     SettingsDivider()
                     SettingsRow(
-                        title = "Strip on cross-origin redirect",
-                        subtitle = "Automatically prevents leaking credentials to other domains",
-                        valueText = "Always on",
+                        title = stringResource(R.string.bearer_strip_cross_origin),
+                        subtitle = stringResource(R.string.auth_vault_strip_cross_origin_desc),
+                        valueText = stringResource(R.string.bearer_always_on),
                         showChevron = false
                     )
                 }
@@ -282,7 +284,7 @@ fun AuthVaultScreen(
 
             // Scoped Cookie Vault
             item(key = "vault_cookies", contentType = "cookies") {
-                SettingsGroup(title = "Scoped cookies (${cookies.size})") {
+                SettingsGroup(title = stringResource(R.string.auth_vault_scoped_cookies, cookies.size)) {
                     Column(
                         modifier = Modifier.padding(FetchBirdSpacing.Lg),
                         verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
@@ -290,7 +292,7 @@ fun AuthVaultScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                             Icon(Icons.Outlined.EnhancedEncryption, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(FetchBirdIconSizes.Md))
                             Text(
-                                text = if (domainCookies.isEmpty()) "No scoped cookies saved for $host" else "${domainCookies.size} cookies scoped to $host",
+                                text = if (domainCookies.isEmpty()) stringResource(R.string.auth_vault_no_cookies, host) else stringResource(R.string.auth_vault_cookie_count, domainCookies.size, host),
                                 style = FetchbirdType.Supporting,
                                 color = FetchbirdTokens.OnSurfaceVariant
                             )
@@ -312,8 +314,8 @@ fun AuthVaultScreen(
                     }
                     SettingsDivider()
                     SettingsToggleRow(
-                        title = "Use browser session cookies",
-                        subtitle = "Share cookies captured by the built-in web browser",
+                        title = stringResource(R.string.auth_vault_use_browser_cookies),
+                        subtitle = stringResource(R.string.auth_vault_use_browser_cookies_desc),
                         checked = shareBrowserCookies,
                         onCheckedChange = onToggleShareBrowserCookies
                     )
@@ -330,7 +332,7 @@ fun AuthVaultScreen(
                         ) {
                             Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(FetchBirdIconSizes.Sm))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Clear site credentials", style = FetchbirdType.ButtonLabel)
+                            Text(stringResource(R.string.auth_vault_clear_credentials), style = FetchbirdType.ButtonLabel)
                         }
                     }
                 }
@@ -340,7 +342,7 @@ fun AuthVaultScreen(
             item(key = "vault_ctas", contentType = "cta") {
                 Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                     PrimaryButton(
-                        text = if (downloadId != "none") "Save & resume download" else "Save credentials",
+                        text = if (downloadId != "none") stringResource(R.string.auth_vault_action_save_resume) else stringResource(R.string.auth_vault_action_save),
                         enabled = isTls,
                         icon = Icons.Outlined.PlayArrow,
                         onClick = {
@@ -363,7 +365,7 @@ fun AuthVaultScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     SecondaryButton(
-                        text = "Cancel",
+                        text = stringResource(R.string.action_cancel),
                         onClick = onBack,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -443,7 +445,7 @@ private fun VaultSecretField(
             ) {
                 Icon(
                     imageVector = if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (visible) "Hide secret" else "Show secret",
+                    contentDescription = if (visible) stringResource(R.string.cd_hide_secret) else stringResource(R.string.cd_show_secret),
                     tint = FetchbirdTokens.OnSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )

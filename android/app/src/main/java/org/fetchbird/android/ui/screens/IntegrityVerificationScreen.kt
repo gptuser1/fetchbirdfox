@@ -50,10 +50,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import org.fetchbird.android.R
 import org.fetchbird.android.data.preferences.AppSettingsState
 import org.fetchbird.android.domain.model.DownloadItem
 import org.fetchbird.android.domain.model.SegmentState
@@ -93,7 +95,7 @@ fun IntegrityVerificationScreen(
 
     Scaffold(
         containerColor = FetchbirdTokens.Background,
-        topBar = { FetchbirdStackTopBar(title = "Integrity verification", onBack = onBack) }
+        topBar = { FetchbirdStackTopBar(title = stringResource(R.string.integrity_title), onBack = onBack) }
     ) { innerPadding ->
         if (item == null) {
             Box(
@@ -103,7 +105,10 @@ fun IntegrityVerificationScreen(
                     .padding(FetchBirdSpacing.ScreenHorizontal),
                 contentAlignment = Alignment.Center
             ) {
-                EmptyState(title = "Download not found", description = "Return to Downloads to select a file.")
+                EmptyState(
+                    title = stringResource(R.string.common_download_not_found),
+                    description = stringResource(R.string.integrity_empty_desc)
+                )
             }
             return@Scaffold
         }
@@ -131,7 +136,7 @@ fun IntegrityVerificationScreen(
                             Column(modifier = Modifier.weight(1f).padding(end = FetchBirdSpacing.Sm)) {
                                 Text(item.displayName, style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text("Size ${FormatUtils.formatBytes(item.totalBytes ?: item.downloadedBytes)}", style = FetchbirdType.MonoMetricSm, color = FetchbirdTokens.OnSurfaceVariant)
+                                Text(stringResource(R.string.integrity_size, FormatUtils.formatBytes(item.totalBytes ?: item.downloadedBytes)), style = FetchbirdType.MonoMetricSm, color = FetchbirdTokens.OnSurfaceVariant)
                             }
                             StatusIndicator(
                                 text = item.status.name.lowercase().replaceFirstChar { it.uppercase() },
@@ -151,7 +156,7 @@ fun IntegrityVerificationScreen(
                         ) {
                             Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(16.dp))
                             Text(
-                                text = item.finalFileUri ?: item.destinationUri ?: "App-private storage",
+                                text = item.finalFileUri ?: item.destinationUri ?: stringResource(R.string.integrity_app_private_storage),
                                 style = FetchbirdType.MonoLog,
                                 color = FetchbirdTokens.OnSurfaceVariant,
                                 maxLines = 1,
@@ -166,7 +171,7 @@ fun IntegrityVerificationScreen(
             item(key = "int_digest", contentType = "digest") {
                 FetchBirdCard(contentPadding = PaddingValues(FetchBirdSpacing.Lg)) {
                     Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Md)) {
-                        Text("Checksum verification", style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
+                        Text(stringResource(R.string.integrity_checksum_verification), style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
 
                         Row(
                             modifier = Modifier
@@ -200,7 +205,7 @@ fun IntegrityVerificationScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Expected hash (optional)", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                            Text(stringResource(R.string.integrity_expected_hash), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                             Row {
                                 TextButton(onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -208,13 +213,13 @@ fun IntegrityVerificationScreen(
                                 }) {
                                     Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp), tint = FetchbirdTokens.Primary)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Paste", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
+                                    Text(stringResource(R.string.common_paste), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
                                 }
                                 if (expectedHash.isNotEmpty()) {
                                     TextButton(onClick = { expectedHash = ""; matchResult = null }) {
                                         Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = null, modifier = Modifier.size(16.dp), tint = FetchbirdTokens.OnSurfaceVariant)
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Clear", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant)
+                                        Text(stringResource(R.string.common_clear), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant)
                                     }
                                 }
                             }
@@ -235,7 +240,7 @@ fun IntegrityVerificationScreen(
                         )
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Computed checksum", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                            Text(stringResource(R.string.integrity_computed_checksum), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -244,7 +249,7 @@ fun IntegrityVerificationScreen(
                                     .padding(FetchBirdSpacing.Md)
                             ) {
                                 Text(
-                                    text = computedHash.ifBlank { "Tap below to compute the file digest." },
+                                    text = computedHash.ifBlank { stringResource(R.string.integrity_computed_placeholder) },
                                     style = FetchbirdType.MonoLog,
                                     color = if (computedHash.isBlank()) FetchbirdTokens.OnSurfaceVariant else FetchbirdTokens.Primary
                                 )
@@ -253,7 +258,7 @@ fun IntegrityVerificationScreen(
 
                         if (matchResult != null) {
                             StatusIndicator(
-                                text = if (matchResult == true) "Checksum matches" else "Checksum mismatch",
+                                text = if (matchResult == true) stringResource(R.string.integrity_match) else stringResource(R.string.integrity_mismatch),
                                 textColor = if (matchResult == true) FetchbirdTokens.StatusSuccess else FetchbirdTokens.OnErrorContainer,
                                 containerColor = if (matchResult == true) FetchbirdTokens.StatusSuccess.copy(alpha = 0.14f) else FetchbirdTokens.ErrorContainer,
                                 icon = Icons.Outlined.CheckCircle
@@ -261,7 +266,7 @@ fun IntegrityVerificationScreen(
                         }
 
                         PrimaryButton(
-                            text = if (isComputing) "Computing $algorithm..." else "Compute & verify $algorithm",
+                            text = if (isComputing) stringResource(R.string.integrity_computing, algorithm) else stringResource(R.string.integrity_compute_action, algorithm),
                             enabled = !isComputing,
                             icon = Icons.Outlined.Sync,
                             onClick = {
@@ -288,12 +293,12 @@ fun IntegrityVerificationScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Segment journal", style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
-                            Text("${segments.size} parts", style = FetchbirdType.MonoMetricSm, color = FetchbirdTokens.Primary)
+                            Text(stringResource(R.string.integrity_segment_journal), style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
+                            Text(stringResource(R.string.integrity_parts_count, segments.size), style = FetchbirdType.MonoMetricSm, color = FetchbirdTokens.Primary)
                         }
 
                         if (segments.isEmpty()) {
-                            Text("No segment records for this transfer.", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                            Text(stringResource(R.string.integrity_no_segments), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                         } else {
                             FlowRow(
                                 modifier = Modifier.fillMaxWidth(),
@@ -326,7 +331,7 @@ fun IntegrityVerificationScreen(
                             }
                             if (failedSegments.isNotEmpty()) {
                                 PrimaryButton(
-                                    text = "Repair part #${failedSegments.first().index + 1}",
+                                    text = stringResource(R.string.integrity_repair_part, failedSegments.first().index + 1),
                                     icon = Icons.Outlined.Healing,
                                     onClick = { onRefetchSegment(item.id, failedSegments.first().index) },
                                     modifier = Modifier.fillMaxWidth()
@@ -339,17 +344,17 @@ fun IntegrityVerificationScreen(
 
             // Verification Policies
             item(key = "int_policies", contentType = "settings") {
-                SettingsGroup(title = "Save verification") {
+                SettingsGroup(title = stringResource(R.string.integrity_save_group)) {
                     SettingsToggleRow(
-                        title = "Require valid segments before saving",
-                        subtitle = "Verify all parts before moving completed files to your folder",
+                        title = stringResource(R.string.integrity_require_valid_segments),
+                        subtitle = stringResource(R.string.integrity_require_valid_segments_desc),
                         checked = settingsState.strictSafCommitGate,
                         onCheckedChange = { onUpdateCommitPolicies(it, settingsState.autoGenerateSha256Manifest) }
                     )
                     SettingsDivider()
                     SettingsToggleRow(
-                        title = "Create .sha256 sidecar file",
-                        subtitle = "Save a checksum file alongside verified downloads",
+                        title = stringResource(R.string.integrity_sha256_sidecar),
+                        subtitle = stringResource(R.string.integrity_sha256_sidecar_desc),
                         checked = settingsState.autoGenerateSha256Manifest,
                         onCheckedChange = { onUpdateCommitPolicies(settingsState.strictSafCommitGate, it) }
                     )

@@ -54,10 +54,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.fetchbird.android.R
 import org.fetchbird.android.data.preferences.AppSettingsState
 import org.fetchbird.android.domain.util.FormatUtils
 import org.fetchbird.android.engine.TorrentUrlClassifier
@@ -122,7 +124,7 @@ fun BatchImportScreen(
         containerColor = FetchbirdTokens.Background,
         topBar = {
             FetchbirdStackTopBar(
-                title = "Batch import",
+                title = stringResource(R.string.menu_batch_import),
                 onBack = onBack,
                 trailing = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -136,14 +138,14 @@ fun BatchImportScreen(
                             },
                             modifier = Modifier.size(FetchBirdDimensions.MinTouchTarget)
                         ) {
-                            Icon(Icons.Outlined.ContentPaste, contentDescription = "Paste links", tint = FetchbirdTokens.OnSurfaceVariant)
+                            Icon(Icons.Outlined.ContentPaste, contentDescription = stringResource(R.string.cd_paste_links), tint = FetchbirdTokens.OnSurfaceVariant)
                         }
                         if (rawText.isNotEmpty()) {
                             IconButton(
                                 onClick = { rawText = "" },
                                 modifier = Modifier.size(FetchBirdDimensions.MinTouchTarget)
                             ) {
-                                Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = "Clear links", tint = FetchbirdTokens.Error)
+                                Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = stringResource(R.string.cd_clear_links), tint = FetchbirdTokens.Error)
                             }
                         }
                     }
@@ -184,7 +186,7 @@ fun BatchImportScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Icon(Icons.Outlined.ContentPaste, contentDescription = null, tint = FetchbirdTokens.OnPrimaryContainer, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Paste from clipboard", style = FetchbirdType.NavLabel, color = FetchbirdTokens.OnPrimaryContainer)
+                            Text(stringResource(R.string.batch_paste_clipboard), style = FetchbirdType.NavLabel, color = FetchbirdTokens.OnPrimaryContainer)
                         }
                     }
                     Surface(
@@ -199,7 +201,7 @@ fun BatchImportScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Icon(Icons.Outlined.FileOpen, contentDescription = null, tint = FetchbirdTokens.OnSurfaceVariant, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Import file (.txt / .m3u)", style = FetchbirdType.NavLabel, color = FetchbirdTokens.OnSurface)
+                            Text(stringResource(R.string.batch_import_file), style = FetchbirdType.NavLabel, color = FetchbirdTokens.OnSurface)
                         }
                     }
                     Surface(
@@ -216,7 +218,7 @@ fun BatchImportScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Icon(Icons.Outlined.AutoFixHigh, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Sample", style = FetchbirdType.NavLabel, color = FetchbirdTokens.OnSurface)
+                            Text(stringResource(R.string.batch_sample), style = FetchbirdType.NavLabel, color = FetchbirdTokens.OnSurface)
                         }
                     }
                 }
@@ -231,9 +233,9 @@ fun BatchImportScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Links", style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
+                            Text(stringResource(R.string.batch_links_title), style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
                             StatusIndicator(
-                                text = "${uniqueUrls.size} valid",
+                                text = stringResource(R.string.batch_valid_count, uniqueUrls.size),
                                 textColor = if (uniqueUrls.isNotEmpty()) FetchbirdTokens.StatusSuccess else FetchbirdTokens.OnSurfaceVariant,
                                 containerColor = if (uniqueUrls.isNotEmpty()) FetchbirdTokens.StatusSuccess.copy(alpha = 0.14f) else FetchbirdTokens.SurfaceContainer
                             )
@@ -249,7 +251,7 @@ fun BatchImportScreen(
                         ) {
                             if (rawText.isEmpty()) {
                                 Text(
-                                    "Paste one HTTP or HTTPS link per line",
+                                    stringResource(R.string.batch_editor_hint),
                                     style = FetchbirdType.Body,
                                     color = FetchbirdTokens.OnSurfaceVariant
                                 )
@@ -270,11 +272,11 @@ fun BatchImportScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("$dupeCount duplicate link(s) hidden", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                                Text(stringResource(R.string.batch_duplicates_hidden, dupeCount), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                                 TextButton(onClick = { rawText = uniqueUrls.joinToString("\n") }) {
                                     Icon(Icons.Outlined.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp), tint = FetchbirdTokens.Primary)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Clean text", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
+                                    Text(stringResource(R.string.batch_clean_text), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
                                 }
                             }
                         }
@@ -286,9 +288,9 @@ fun BatchImportScreen(
             item(key = "batch_saf", contentType = "saf") {
                 SettingsGroup {
                     SettingsRow(
-                        title = "Save folder",
+                        title = stringResource(R.string.batch_save_folder),
                         subtitle = settingsState.defaultSafDisplayPath,
-                        valueText = "Change",
+                        valueText = stringResource(R.string.settings_change),
                         icon = Icons.Outlined.FolderOpen,
                         onClick = onPickSafDirectory
                     )
@@ -297,7 +299,7 @@ fun BatchImportScreen(
 
             if (uniqueUrls.isNotEmpty()) {
                 item(key = "batch_items_hdr", contentType = "header") {
-                    SectionHeader(title = "Selected links (${activeSelection.size} of ${uniqueUrls.size})")
+                    SectionHeader(title = stringResource(R.string.batch_selected_header, activeSelection.size, uniqueUrls.size))
                 }
             }
 
@@ -305,7 +307,7 @@ fun BatchImportScreen(
                 val checked = isUrlSelected(url)
                 val isMagnet = TorrentUrlClassifier.isMagnetUri(url)
                 val title = if (isMagnet) TorrentUrlClassifier.extractDisplayNameFromMagnet(url) else FormatUtils.extractFilenameFromUrl(url)
-                val subtitle = if (isMagnet) "BitTorrent Magnet URI" else FormatUtils.extractHost(url)
+                val subtitle = if (isMagnet) stringResource(R.string.batch_magnet_subtitle) else FormatUtils.extractHost(url)
                 val schemeLabel = when {
                     isMagnet -> "MAGNET"
                     url.startsWith("https://", true) -> "HTTPS"
@@ -342,7 +344,7 @@ fun BatchImportScreen(
 
             // Queue Options & Actions
             item(key = "batch_options", contentType = "options") {
-                SettingsGroup(title = "Queue behavior") {
+                SettingsGroup(title = stringResource(R.string.batch_queue_behavior)) {
                     Column(
                         modifier = Modifier.padding(FetchBirdSpacing.Lg),
                         verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
@@ -358,7 +360,11 @@ fun BatchImportScreen(
                                     .padding(FetchBirdSpacing.Xs),
                                 horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Xs)
                             ) {
-                                listOf("Paused", "One by one", "Parallel").forEachIndexed { idx, label ->
+                                listOf(
+                                    stringResource(R.string.batch_mode_paused),
+                                    stringResource(R.string.batch_mode_one_by_one),
+                                    stringResource(R.string.batch_mode_parallel)
+                                ).forEachIndexed { idx, label ->
                                     val active = dispatchMode == idx
                                     Surface(
                                         color = if (active) FetchbirdTokens.Surface else FetchbirdTokens.SurfaceContainer,
@@ -389,8 +395,8 @@ fun BatchImportScreen(
                     SettingsDivider()
 
                     SettingsToggleRow(
-                        title = "Require Wi-Fi only",
-                        subtitle = "Hold batch downloads when on mobile data",
+                        title = stringResource(R.string.common_require_wifi_only),
+                        subtitle = stringResource(R.string.batch_wifi_only_subtitle),
                         icon = Icons.Outlined.Wifi,
                         checked = wifiOnly,
                         onCheckedChange = { wifiOnly = it }
@@ -401,7 +407,7 @@ fun BatchImportScreen(
             item(key = "batch_ctas", contentType = "cta") {
                 Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                     PrimaryButton(
-                        text = if (dispatchMode == 0) "Add ${activeSelection.size} to queue (paused)" else "Start ${activeSelection.size} downloads",
+                        text = if (dispatchMode == 0) stringResource(R.string.batch_action_add_paused, activeSelection.size) else stringResource(R.string.batch_action_start, activeSelection.size),
                         enabled = activeSelection.isNotEmpty(),
                         icon = Icons.Outlined.CloudDownload,
                         onClick = { onImportUrls(activeSelection, wifiOnly, dispatchMode) },
@@ -409,7 +415,7 @@ fun BatchImportScreen(
                     )
                     if (dispatchMode == 0) {
                         SecondaryButton(
-                            text = "Start all immediately",
+                            text = stringResource(R.string.batch_action_start_all),
                             enabled = activeSelection.isNotEmpty(),
                             onClick = { onImportUrls(activeSelection, wifiOnly, 2) },
                             modifier = Modifier.fillMaxWidth()

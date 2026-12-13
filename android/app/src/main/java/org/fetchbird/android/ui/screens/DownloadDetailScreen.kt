@@ -156,8 +156,8 @@ fun DownloadDetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 EmptyState(
-                    title = "Download not found",
-                    description = "This transfer may have been removed."
+                    title = stringResource(R.string.common_download_not_found),
+                    description = stringResource(R.string.detail_not_found_desc)
                 )
             }
             return@Scaffold
@@ -215,13 +215,13 @@ fun DownloadDetailScreen(
                                 val completedDuration = item.completedDurationMs
                                 if (isRunning && item.etaSeconds != null) {
                                     Text(
-                                        text = "${FormatUtils.formatEta(item.etaSeconds)} left",
+                                        text = stringResource(R.string.meta_eta_left, FormatUtils.formatEta(item.etaSeconds)),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.OnSurfaceVariant
                                     )
                                 } else if (isCompleted && completedDuration != null) {
                                     Text(
-                                        text = "Took ${FormatUtils.formatDuration(completedDuration)}",
+                                        text = stringResource(R.string.meta_took_duration, FormatUtils.formatDuration(completedDuration)),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.StatusSuccess
                                     )
@@ -241,7 +241,11 @@ fun DownloadDetailScreen(
                         )
 
                         Text(
-                            text = "${FormatUtils.formatBytes(item.downloadedBytes)} of ${FormatUtils.formatBytes(item.totalBytes)}",
+                            text = stringResource(
+                                R.string.detail_bytes_of,
+                                FormatUtils.formatBytes(item.downloadedBytes),
+                                FormatUtils.formatBytes(item.totalBytes)
+                            ),
                             style = FetchbirdType.MonoMetricSm,
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
@@ -277,18 +281,18 @@ fun DownloadDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
                         ) {
                             MetricCard(
-                                label = "Speed",
+                                label = stringResource(R.string.detail_metric_speed),
                                 value = FormatUtils.formatSpeed(item.speedBytesPerSec),
                                 valueColor = if (isRunning) FetchbirdTokens.Primary else FetchbirdTokens.OnSurface,
                                 modifier = Modifier.weight(1f)
                             )
                             MetricCard(
-                                label = "Peak",
+                                label = stringResource(R.string.detail_metric_peak),
                                 value = if (telemetry.peakSpeedBytesPerSec > 0L) FormatUtils.formatSpeed(telemetry.peakSpeedBytesPerSec) else "—",
                                 modifier = Modifier.weight(1f)
                             )
                             MetricCard(
-                                label = "Connections",
+                                label = stringResource(R.string.detail_metric_connections),
                                 value = "${item.workerCount}",
                                 modifier = Modifier.weight(1f)
                             )
@@ -323,7 +327,7 @@ fun DownloadDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
                     ) {
                         PrimaryButton(
-                            text = "Open file",
+                            text = stringResource(R.string.cd_open_file),
                             onClick = {
                                 FileIntentHelper.openDownloadedFile(context, item.finalFileUri, item.displayName, item.contentType)
                             },
@@ -331,7 +335,7 @@ fun DownloadDetailScreen(
                             modifier = Modifier.weight(1f)
                         )
                         SecondaryButton(
-                            text = "Share",
+                            text = stringResource(R.string.menu_share),
                             onClick = {
                                 FileIntentHelper.shareDownloadedFile(context, item.finalFileUri, item.displayName, item.contentType)
                             },
@@ -347,13 +351,13 @@ fun DownloadDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
                     ) {
                         PrimaryButton(
-                            text = if (isRunning) "Pause" else "Resume",
+                            text = if (isRunning) stringResource(R.string.common_pause) else stringResource(R.string.common_resume),
                             onClick = { if (isRunning) onPause(item.id) else onResume(item.id) },
                             icon = if (isRunning) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
                             modifier = Modifier.weight(1f)
                         )
                         SecondaryButton(
-                            text = "Cancel",
+                            text = stringResource(R.string.action_cancel),
                             onClick = { showCancelDialog = true },
                             icon = Icons.Outlined.Cancel,
                             modifier = Modifier.weight(1f)
@@ -364,11 +368,11 @@ fun DownloadDetailScreen(
 
             // Tools & Troubleshooting Actions
             item(key = "detail_tools", contentType = "tools") {
-                SettingsGroup(title = "Tools") {
+                SettingsGroup(title = stringResource(R.string.detail_tools_group)) {
                     if (isCompleted && !item.finalFileUri.isNullOrBlank() && ArchiveInspector.isInspectableArchive(item.displayName)) {
                         SettingsRow(
-                            title = "Inspect & extract archive",
-                            subtitle = "Preview entries and unzip to FetchBird folder",
+                            title = stringResource(R.string.detail_tool_inspect_archive),
+                            subtitle = stringResource(R.string.detail_tool_inspect_archive_desc),
                             icon = Icons.Outlined.FolderZip,
                             iconTint = FetchbirdTokens.Primary,
                             onClick = { showArchiveDialog = true }
@@ -377,8 +381,8 @@ fun DownloadDetailScreen(
                     }
                     if (!isCompleted && !isRunning) {
                         SettingsRow(
-                            title = "Refresh expired link",
-                            subtitle = "Paste a new source URL and resume from staged bytes",
+                            title = stringResource(R.string.detail_tool_refresh_link),
+                            subtitle = stringResource(R.string.detail_tool_refresh_link_desc),
                             icon = Icons.Outlined.Link,
                             iconTint = FetchbirdTokens.Primary,
                             onClick = { showRefreshDialog = true }
@@ -387,8 +391,8 @@ fun DownloadDetailScreen(
                     }
                     if (item.status == DownloadStatus.CONFLICT) {
                         SettingsRow(
-                            title = "Resolve file conflict",
-                            subtitle = "Choose how to save the staged file",
+                            title = stringResource(R.string.detail_tool_resolve_conflict),
+                            subtitle = stringResource(R.string.detail_tool_resolve_conflict_desc),
                             icon = Icons.Outlined.FolderSpecial,
                             iconTint = FetchbirdTokens.StatusWarning,
                             onClick = { onOpenConflict(item.id) }
@@ -396,22 +400,22 @@ fun DownloadDetailScreen(
                         SettingsDivider()
                     }
                     SettingsRow(
-                        title = "Integrity & checksum verification",
-                        subtitle = if (!item.checksumComputed.isNullOrBlank()) "SHA-256 recorded" else "Verify file digest and segment health",
+                        title = stringResource(R.string.detail_tool_integrity),
+                        subtitle = if (!item.checksumComputed.isNullOrBlank()) stringResource(R.string.detail_tool_integrity_recorded) else stringResource(R.string.detail_tool_integrity_desc),
                         icon = Icons.Outlined.Verified,
                         onClick = { onOpenIntegrity(item.id) }
                     )
                     SettingsDivider()
                     SettingsRow(
-                        title = "Saved logins & cookies",
-                        subtitle = "Manage credentials for $host",
+                        title = stringResource(R.string.settings_saved_logins_title),
+                        subtitle = stringResource(R.string.detail_tool_logins_desc, host),
                         icon = Icons.Outlined.Key,
                         onClick = { onOpenAuthVault(host, item.id) }
                     )
                     SettingsDivider()
                     SettingsRow(
-                        title = "Custom HTTP headers",
-                        subtitle = "Configure tokens and request headers for $host",
+                        title = stringResource(R.string.custom_headers_title),
+                        subtitle = stringResource(R.string.detail_tool_custom_headers_desc, host),
                         icon = Icons.Outlined.Http,
                         onClick = { onOpenBearerHeaders(host, item.id) }
                     )
@@ -420,7 +424,7 @@ fun DownloadDetailScreen(
 
             // Source & Storage Details
             item(key = "detail_info", contentType = "info") {
-                SettingsGroup(title = "File & source details") {
+                SettingsGroup(title = stringResource(R.string.detail_info_group)) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -433,7 +437,7 @@ fun DownloadDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = FetchBirdSpacing.Sm)) {
-                                Text("Source link", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                                Text(stringResource(R.string.detail_source_link), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                                 Text(
                                     text = item.sourceUrl,
                                     style = FetchbirdType.MonoLog,
@@ -446,16 +450,16 @@ fun DownloadDetailScreen(
                                 onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     cm.setPrimaryClip(ClipData.newPlainText("Source URL", item.sourceUrl))
-                                    Toast.makeText(context, "Link copied", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.toast_link_copied), Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.size(FetchBirdDimensions.MinTouchTarget)
                             ) {
-                                Icon(Icons.Outlined.ContentCopy, contentDescription = "Copy link", tint = FetchbirdTokens.Primary)
+                                Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.menu_copy_link), tint = FetchbirdTokens.Primary)
                             }
                         }
                         SettingsDivider()
-                        DetailInfoRow("Save location", item.finalFileUri ?: item.destinationUri ?: "App-private storage")
-                        DetailInfoRow("Content type", item.contentType ?: "application/octet-stream")
+                        DetailInfoRow(stringResource(R.string.detail_info_save_location), item.finalFileUri ?: item.destinationUri ?: stringResource(R.string.integrity_app_private_storage))
+                        DetailInfoRow(stringResource(R.string.detail_info_content_type), item.contentType ?: "application/octet-stream")
                         item.etag?.let { DetailInfoRow("ETag", it) }
                     }
                 }
@@ -474,12 +478,12 @@ fun DownloadDetailScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Segment breakdown (${segments.size})", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
-                            Text("Byte ranges written by parallel workers", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                            Text(stringResource(R.string.detail_segments_title, segments.size), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                            Text(stringResource(R.string.detail_segments_desc), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                         }
                         Icon(
                             imageVector = if (segmentsExpanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                            contentDescription = if (segmentsExpanded) "Hide segments" else "Show segments",
+                            contentDescription = if (segmentsExpanded) stringResource(R.string.cd_hide_segments) else stringResource(R.string.cd_show_segments),
                             tint = FetchbirdTokens.OnSurfaceVariant
                         )
                     }
@@ -493,7 +497,7 @@ fun DownloadDetailScreen(
                         ) {
                             if (segments.isEmpty()) {
                                 Text(
-                                    text = "Segment boundaries appear once the server probe finishes.",
+                                    text = stringResource(R.string.detail_segments_empty),
                                     style = FetchbirdType.Supporting,
                                     color = FetchbirdTokens.OnSurfaceVariant
                                 )
@@ -513,12 +517,17 @@ fun DownloadDetailScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
                                             Text(
-                                                text = "Part ${seg.index + 1} · ${FormatUtils.formatBytes(seg.startByte)}–${FormatUtils.formatBytes(seg.endByte)}",
+                                                text = stringResource(
+                                                    R.string.detail_segment_part,
+                                                    seg.index + 1,
+                                                    FormatUtils.formatBytes(seg.startByte),
+                                                    FormatUtils.formatBytes(seg.endByte)
+                                                ),
                                                 style = FetchbirdType.MonoLog,
                                                 color = FetchbirdTokens.OnSurface
                                             )
                                             Text(
-                                                text = if (seg.status == "VERIFIED") "Verified" else "$pct%",
+                                                text = if (seg.status == "VERIFIED") stringResource(R.string.meta_verified) else "$pct%",
                                                 style = FetchbirdType.MonoMetricSm,
                                                 color = if (seg.status == "VERIFIED") FetchbirdTokens.StatusSuccess else FetchbirdTokens.Primary
                                             )
@@ -563,10 +572,10 @@ fun DownloadDetailScreen(
         AlertDialog(
             onDismissRequest = { showCancelDialog = false },
             containerColor = FetchbirdTokens.Surface,
-            title = { Text("Cancel download?", style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface) },
+            title = { Text(stringResource(R.string.detail_cancel_dialog_title), style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface) },
             text = {
                 Text(
-                    "Choose whether to keep downloaded progress so you can resume later, or delete partial data.",
+                    stringResource(R.string.detail_cancel_dialog_msg),
                     style = FetchbirdType.Body,
                     color = FetchbirdTokens.OnSurfaceVariant
                 )
@@ -579,7 +588,7 @@ fun DownloadDetailScreen(
                         onBack()
                     }
                 ) {
-                    Text("Cancel & delete", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Error)
+                    Text(stringResource(R.string.detail_cancel_and_delete), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Error)
                 }
             },
             dismissButton = {
@@ -590,7 +599,7 @@ fun DownloadDetailScreen(
                         onBack()
                     }
                 ) {
-                    Text("Keep partial data", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
+                    Text(stringResource(R.string.detail_keep_partial), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
                 }
             }
         )

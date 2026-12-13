@@ -573,7 +573,7 @@ fun BrowserSnifferScreen(
                                     mimeType = mimetype ?: "application/octet-stream",
                                     category = if (mimetype?.startsWith("video/") == true) "RAW MP4" else "ARCHIVE",
                                     sizeBytes = contentLength.takeIf { it > 0L },
-                                    qualityLabel = "Direct download"
+                                    qualityLabel = context.getString(R.string.sniffer_quality_direct_download)
                                 )
                                 latestOnRecordMedia.value(detected)
                             })

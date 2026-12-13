@@ -82,6 +82,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,6 +92,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.fetchbird.android.R
 import org.fetchbird.android.data.preferences.AppSettingsState
 import org.fetchbird.android.domain.model.PlaylistEntry
 import org.fetchbird.android.domain.model.PlaylistProbeResult
@@ -284,7 +286,7 @@ fun AddDownloadScreen(
         containerColor = FetchbirdTokens.Background,
         topBar = {
             FetchbirdStackTopBar(
-                title = "New download",
+                title = stringResource(R.string.add_download_title),
                 onBack = onBack,
                 trailing = {
                     if (urlText.isNotEmpty()) {
@@ -299,7 +301,7 @@ fun AddDownloadScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.Backspace,
-                                contentDescription = "Clear link",
+                                contentDescription = stringResource(R.string.cd_clear_link),
                                 tint = FetchbirdTokens.OnSurfaceVariant
                             )
                         }
@@ -328,7 +330,7 @@ fun AddDownloadScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Download link",
+                                text = stringResource(R.string.add_download_link),
                                 style = FetchbirdType.SectionHeading,
                                 color = FetchbirdTokens.OnSurface
                             )
@@ -351,7 +353,7 @@ fun AddDownloadScreen(
                             ) {
                                 Icon(Icons.Outlined.ContentPaste, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Paste", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
+                                Text(stringResource(R.string.common_paste), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
                             }
                         }
 
@@ -375,7 +377,7 @@ fun AddDownloadScreen(
                             Box(modifier = Modifier.weight(1f)) {
                                 if (urlText.isEmpty()) {
                                     Text(
-                                        text = "Paste HTTP(S), video, or magnet link",
+                                        text = stringResource(R.string.add_download_link_hint),
                                         style = FetchbirdType.Body,
                                         color = FetchbirdTokens.OnSurfaceVariant,
                                         maxLines = 1,
@@ -411,14 +413,14 @@ fun AddDownloadScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             SecondaryButton(
-                                text = if (isProbing) "Checking..." else "Check link",
+                                text = if (isProbing) stringResource(R.string.add_download_checking) else stringResource(R.string.add_download_check_link),
                                 onClick = { runProbe(urlText) },
                                 enabled = validUrl && !isProbing,
                                 icon = Icons.Outlined.VerifiedUser,
                                 modifier = Modifier.weight(1f)
                             )
                             SecondaryButton(
-                                text = "Web media",
+                                text = stringResource(R.string.add_download_web_media),
                                 onClick = onOpenBrowserSniffer,
                                 icon = Icons.Outlined.Language,
                                 modifier = Modifier.weight(1f)
@@ -446,7 +448,7 @@ fun AddDownloadScreen(
                                 ) {
                                     Icon(Icons.AutoMirrored.Outlined.PlaylistAdd, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Batch import", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurface)
+                                    Text(stringResource(R.string.menu_batch_import), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurface)
                                 }
                             }
                             Surface(
@@ -465,7 +467,7 @@ fun AddDownloadScreen(
                                 ) {
                                     Icon(Icons.Outlined.UploadFile, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text(".torrent file", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurface)
+                                    Text(stringResource(R.string.add_download_torrent_file), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurface)
                                 }
                             }
                             if (showLoadPlaylistChip) {
@@ -478,7 +480,7 @@ fun AddDownloadScreen(
                                         .clickable { loadPlaylist(resolvedUrl) }
                                 ) {
                                     Text(
-                                        text = "Load playlist",
+                                        text = stringResource(R.string.add_download_load_playlist),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.OnPrimaryContainer,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -486,8 +488,8 @@ fun AddDownloadScreen(
                                 }
                             }
                             listOf(
-                                "Sample 10 MB" to "https://proof.ovh.net/files/10Mb.dat",
-                                "Sample 100 MB" to "https://ash-speed.hetzner.com/100MB.bin"
+                                stringResource(R.string.add_download_sample_10mb) to "https://proof.ovh.net/files/10Mb.dat",
+                                stringResource(R.string.add_download_sample_100mb) to "https://ash-speed.hetzner.com/100MB.bin"
                             ).forEach { (label, presetUrl) ->
                                 Surface(
                                     color = FetchbirdTokens.SurfaceContainer,
@@ -525,7 +527,7 @@ fun AddDownloadScreen(
                                     horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
                                 ) {
                                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = FetchbirdTokens.Primary)
-                                    Text("Loading playlist items...", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                                    Text(stringResource(R.string.add_download_loading_playlist), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
                                 }
                             } else if (playlistError != null) {
                                 Text(playlistError!!, style = FetchbirdType.Supporting, color = FetchbirdTokens.Error)
@@ -546,7 +548,7 @@ fun AddDownloadScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = "${selectedPlaylistIds.size} of ${pl.entries.size} selected",
+                                            text = stringResource(R.string.add_download_selected_count, selectedPlaylistIds.size, pl.entries.size),
                                             style = FetchbirdType.Supporting,
                                             color = FetchbirdTokens.OnSurfaceVariant
                                         )
@@ -558,7 +560,7 @@ fun AddDownloadScreen(
                                         }
                                     ) {
                                         Text(
-                                            text = if (allSelected) "Clear" else "Select all",
+                                            text = if (allSelected) stringResource(R.string.common_clear) else stringResource(R.string.action_select_all),
                                             style = FetchbirdType.ButtonLabel,
                                             color = FetchbirdTokens.Primary
                                         )
@@ -572,7 +574,7 @@ fun AddDownloadScreen(
                                     horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Xs)
                                 ) {
                                     listOf(
-                                        "best_hd" to "Best MP4",
+                                        "best_hd" to stringResource(R.string.add_download_best_mp4),
                                         "1080p" to "1080p",
                                         "720p" to "720p",
                                         "audio_m4a" to "M4A",
@@ -608,7 +610,7 @@ fun AddDownloadScreen(
                                         colors = CheckboxDefaults.colors(checkedColor = FetchbirdTokens.Primary)
                                     )
                                     Text(
-                                        text = "Save into playlist subfolder",
+                                        text = stringResource(R.string.add_download_playlist_subfolder),
                                         style = FetchbirdType.BodySm,
                                         color = FetchbirdTokens.OnSurface
                                     )
@@ -654,14 +656,14 @@ fun AddDownloadScreen(
                                 }
                                 if (pl.entries.size > 25) {
                                     Text(
-                                        text = "+ ${pl.entries.size - 25} more tracks included in batch selection",
+                                        text = stringResource(R.string.add_download_more_tracks, pl.entries.size - 25),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.OnSurfaceVariant
                                     )
                                 }
 
                                 PrimaryButton(
-                                    text = "Download ${selectedPlaylistIds.size} selected",
+                                    text = stringResource(R.string.add_download_download_selected, selectedPlaylistIds.size),
                                     enabled = selectedPlaylistIds.isNotEmpty(),
                                     icon = Icons.Outlined.Download,
                                     onClick = {
@@ -702,11 +704,17 @@ fun AddDownloadScreen(
                                 }
                                 Text(
                                     text = when {
-                                        isProbing -> "Checking link details..."
-                                        probed?.isSocialMedia == true -> "${probed!!.socialPlatform ?: "Media"} ready"
-                                        probed != null -> "Link ready · ${FormatUtils.formatBytes(probed!!.contentLength)}"
-                                        probeError != null -> "Check failed"
-                                        else -> "File details"
+                                        isProbing -> stringResource(R.string.add_download_checking_details)
+                                        probed?.isSocialMedia == true -> stringResource(
+                                            R.string.add_download_media_ready,
+                                            probed!!.socialPlatform ?: stringResource(R.string.add_download_media_label)
+                                        )
+                                        probed != null -> stringResource(
+                                            R.string.add_download_link_ready,
+                                            FormatUtils.formatBytes(probed!!.contentLength)
+                                        )
+                                        probeError != null -> stringResource(R.string.add_download_check_failed)
+                                        else -> stringResource(R.string.add_download_file_details)
                                     },
                                     style = FetchbirdType.SectionHeading,
                                     color = if (probeError != null) FetchbirdTokens.Error else FetchbirdTokens.OnSurface,
@@ -716,7 +724,7 @@ fun AddDownloadScreen(
                             }
                             if (probed != null) {
                                 StatusIndicator(
-                                    text = if (probed!!.supportsRange) "Resumable" else "Single stream",
+                                    text = if (probed!!.supportsRange) stringResource(R.string.add_download_resumable) else stringResource(R.string.add_download_single_stream),
                                     textColor = FetchbirdTokens.Primary,
                                     containerColor = FetchbirdTokens.PrimaryContainer
                                 )
@@ -728,7 +736,7 @@ fun AddDownloadScreen(
                         }
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("File name", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                            Text(stringResource(R.string.add_download_file_name), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -743,7 +751,7 @@ fun AddDownloadScreen(
                                 Spacer(modifier = Modifier.width(FetchBirdSpacing.Sm))
                                 Box(modifier = Modifier.weight(1f)) {
                                     if (filename.isEmpty()) {
-                                        Text("Enter file name", style = FetchbirdType.Body, color = FetchbirdTokens.OnSurfaceVariant)
+                                        Text(stringResource(R.string.add_download_file_name_hint), style = FetchbirdType.Body, color = FetchbirdTokens.OnSurfaceVariant)
                                     }
                                     BasicTextField(
                                         value = filename,
@@ -772,7 +780,7 @@ fun AddDownloadScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Format & quality",
+                                        text = stringResource(R.string.add_download_format_quality),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.OnSurfaceVariant
                                     )
@@ -783,7 +791,10 @@ fun AddDownloadScreen(
                                             .padding(3.dp),
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        listOf(false to "Video", true to "Audio").forEach { (isAudioTab, tabLabel) ->
+                                        listOf(
+                                            false to stringResource(R.string.add_download_tab_video),
+                                            true to stringResource(R.string.add_download_tab_audio)
+                                        ).forEach { (isAudioTab, tabLabel) ->
                                             val active = showAudioOnly == isAudioTab
                                             Text(
                                                 text = tabLabel,
@@ -866,7 +877,7 @@ fun AddDownloadScreen(
                                     Icon(Icons.Outlined.ContentCut, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(15.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Clip trim (optional · mm:ss)",
+                                        text = stringResource(R.string.add_download_clip_trim),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.OnSurfaceVariant
                                     )
@@ -876,8 +887,8 @@ fun AddDownloadScreen(
                                     horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
                                 ) {
                                     listOf(
-                                        Triple(clipStart, "Start (e.g. 00:30)", { v: String -> clipStart = v }),
-                                        Triple(clipEnd, "End (e.g. 02:15)", { v: String -> clipEnd = v })
+                                        Triple(clipStart, stringResource(R.string.add_download_clip_start_hint), { v: String -> clipStart = v }),
+                                        Triple(clipEnd, stringResource(R.string.add_download_clip_end_hint), { v: String -> clipEnd = v })
                                     ).forEach { (value, placeholder, onChange) ->
                                         Box(
                                             modifier = Modifier
@@ -925,7 +936,7 @@ fun AddDownloadScreen(
                                 Icon(Icons.Outlined.FolderSpecial, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(FetchBirdIconSizes.Md))
                                 Spacer(modifier = Modifier.width(FetchBirdSpacing.Sm))
                                 Column {
-                                    Text("Save folder", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                                    Text(stringResource(R.string.batch_save_folder), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
                                     Text(
                                         text = settingsState.defaultSafDisplayPath,
                                         style = FetchbirdType.Supporting,
@@ -941,7 +952,7 @@ fun AddDownloadScreen(
                             ) {
                                 Icon(Icons.AutoMirrored.Outlined.DriveFileMove, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Change", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
+                                Text(stringResource(R.string.settings_change), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
                             }
                         }
                         LinearProgressIndicator(
@@ -955,7 +966,7 @@ fun AddDownloadScreen(
                             drawStopIndicator = {}
                         )
                         Text(
-                            text = "${FormatUtils.formatBytes(freeBytes)} available",
+                            text = stringResource(R.string.add_download_space_available, FormatUtils.formatBytes(freeBytes)),
                             style = FetchbirdType.Supporting,
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
@@ -979,9 +990,13 @@ fun AddDownloadScreen(
                             Icon(Icons.Outlined.Tune, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(FetchBirdIconSizes.Md))
                             Spacer(modifier = Modifier.width(FetchBirdSpacing.Md))
                             Column {
-                                Text("Download options", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                                Text(stringResource(R.string.add_download_options), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
                                 Text(
-                                    text = "${workerSlider.toInt()} connections · " + if (wifiOnly) "Wi-Fi only" else "Any network",
+                                    text = stringResource(
+                                        R.string.add_download_options_summary,
+                                        workerSlider.toInt(),
+                                        if (wifiOnly) stringResource(R.string.add_download_wifi_only) else stringResource(R.string.add_download_any_network)
+                                    ),
                                     style = FetchbirdType.Supporting,
                                     color = FetchbirdTokens.OnSurfaceVariant
                                 )
@@ -989,7 +1004,7 @@ fun AddDownloadScreen(
                         }
                         Icon(
                             imageVector = if (optionsExpanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                            contentDescription = if (optionsExpanded) "Hide options" else "Show options",
+                            contentDescription = if (optionsExpanded) stringResource(R.string.cd_hide_options) else stringResource(R.string.cd_show_options),
                             tint = FetchbirdTokens.OnSurfaceVariant
                         )
                     }
@@ -1009,7 +1024,7 @@ fun AddDownloadScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Parallel connections", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                                    Text(stringResource(R.string.common_parallel_connections), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
                                     Text("${workerSlider.toInt()}", style = FetchbirdType.MonoMetricMd, color = FetchbirdTokens.Primary)
                                 }
                                 Slider(
@@ -1030,8 +1045,8 @@ fun AddDownloadScreen(
                             SettingsDivider()
 
                             SettingsToggleRow(
-                                title = "Require Wi-Fi only",
-                                subtitle = "Wait until connected to Wi-Fi before downloading",
+                                title = stringResource(R.string.common_require_wifi_only),
+                                subtitle = stringResource(R.string.add_download_wifi_only_desc),
                                 icon = Icons.Outlined.Wifi,
                                 checked = wifiOnly,
                                 onCheckedChange = { wifiOnly = it }
@@ -1040,8 +1055,8 @@ fun AddDownloadScreen(
                             SettingsDivider()
 
                             SettingsToggleRow(
-                                title = "Verify SHA-256 checksum",
-                                subtitle = "Check file integrity when download finishes",
+                                title = stringResource(R.string.add_download_verify_checksum),
+                                subtitle = stringResource(R.string.add_download_verify_checksum_desc),
                                 icon = Icons.Outlined.VerifiedUser,
                                 checked = verifyChecksum,
                                 onCheckedChange = { verifyChecksum = it }
@@ -1061,7 +1076,7 @@ fun AddDownloadScreen(
                                 ) {
                                     Box(modifier = Modifier.weight(1f)) {
                                         if (checksumInput.isEmpty()) {
-                                            Text("Paste expected 64-character SHA-256 hash", style = FetchbirdType.BodySm, color = FetchbirdTokens.OnSurfaceVariant)
+                                            Text(stringResource(R.string.add_download_checksum_hint), style = FetchbirdType.BodySm, color = FetchbirdTokens.OnSurfaceVariant)
                                         }
                                         BasicTextField(
                                             value = checksumInput,
@@ -1079,8 +1094,8 @@ fun AddDownloadScreen(
                             SettingsDivider()
 
                             SettingsRow(
-                                title = "Custom HTTP headers",
-                                subtitle = if (urlText.isNotBlank()) "Configure headers for ${FormatUtils.extractHost(urlText)}" else "Add bearer tokens or custom request headers",
+                                title = stringResource(R.string.custom_headers_title),
+                                subtitle = if (urlText.isNotBlank()) stringResource(R.string.add_download_custom_headers_desc_host, FormatUtils.extractHost(urlText)) else stringResource(R.string.add_download_custom_headers_desc),
                                 icon = Icons.Outlined.Http,
                                 enabled = urlText.isNotBlank(),
                                 onClick = { onOpenBearerHeaders(FormatUtils.extractHost(urlText)) }
@@ -1094,7 +1109,7 @@ fun AddDownloadScreen(
             item(key = "submit_ctas", contentType = "cta") {
                 Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                     PrimaryButton(
-                        text = "Download now",
+                        text = stringResource(R.string.add_download_action_download),
                         onClick = {
                             onSubmit(
                                 resolvedUrl,
@@ -1113,7 +1128,7 @@ fun AddDownloadScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     SecondaryButton(
-                        text = "Add to queue",
+                        text = stringResource(R.string.add_download_action_queue),
                         onClick = {
                             onSubmit(
                                 resolvedUrl,

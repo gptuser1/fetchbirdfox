@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -66,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.fetchbird.android.R
 import org.fetchbird.android.ui.theme.FetchBirdDimensions
 import org.fetchbird.android.ui.theme.FetchBirdIconSizes
 import org.fetchbird.android.ui.theme.FetchBirdMotion
@@ -392,7 +394,7 @@ fun SearchField(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Close,
-                    contentDescription = "Clear search",
+                    contentDescription = stringResource(R.string.cd_clear_search),
                     tint = FetchbirdTokens.OnSurfaceVariant,
                     modifier = Modifier.size(FetchBirdIconSizes.Sm)
                 )
@@ -602,7 +604,7 @@ fun ErrorState(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
-    retryLabel: String = "Retry",
+    retryLabel: String = stringResource(R.string.action_retry),
     onRetry: (() -> Unit)? = null
 ) {
     FetchBirdCard(
@@ -722,7 +724,7 @@ fun ConfirmationDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    dismissLabel: String = "Cancel",
+    dismissLabel: String = stringResource(R.string.action_cancel),
     isDestructive: Boolean = false
 ) {
     AlertDialog(
@@ -884,12 +886,12 @@ fun SelectionActionBar(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
-                            contentDescription = "Cancel selection",
+                            contentDescription = stringResource(R.string.cd_cancel_selection),
                             tint = FetchbirdTokens.OnSurfaceVariant
                         )
                     }
                     Text(
-                        text = "$selectedCount selected",
+                        text = stringResource(R.string.common_selected_count, selectedCount),
                         style = FetchbirdType.ItemTitle,
                         color = FetchbirdTokens.OnSurface,
                         maxLines = 1,
@@ -910,7 +912,7 @@ fun SelectionActionBar(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (allSelected) "Deselect all" else "Select all",
+                            text = if (allSelected) stringResource(R.string.action_deselect_all) else stringResource(R.string.action_select_all),
                             style = FetchbirdType.ButtonLabel,
                             color = FetchbirdTokens.Primary,
                             maxLines = 1
@@ -923,7 +925,7 @@ fun SelectionActionBar(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.DeleteOutline,
-                            contentDescription = "Delete selected",
+                            contentDescription = stringResource(R.string.cd_delete_selected),
                             tint = if (selectedCount > 0) FetchbirdTokens.Error else FetchbirdTokens.Outline
                         )
                     }
@@ -954,7 +956,7 @@ fun SelectionCheckBadge(
         if (selected) {
             Icon(
                 imageVector = Icons.Outlined.Check,
-                contentDescription = "Selected",
+                contentDescription = stringResource(R.string.cd_selected),
                 tint = FetchbirdTokens.OnPrimary,
                 modifier = Modifier.size(14.dp)
             )

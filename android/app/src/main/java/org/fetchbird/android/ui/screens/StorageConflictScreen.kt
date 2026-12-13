@@ -39,9 +39,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.fetchbird.android.R
 import org.fetchbird.android.domain.model.ConflictPolicy
 import org.fetchbird.android.domain.model.DownloadItem
 import org.fetchbird.android.domain.util.FormatUtils
@@ -81,7 +83,7 @@ fun StorageConflictScreen(
 
     Scaffold(
         containerColor = FetchbirdTokens.Background,
-        topBar = { FetchbirdStackTopBar(title = "File conflict", onBack = onBack) }
+        topBar = { FetchbirdStackTopBar(title = stringResource(R.string.status_file_conflict), onBack = onBack) }
     ) { innerPadding ->
         if (item == null) {
             Box(
@@ -91,16 +93,19 @@ fun StorageConflictScreen(
                     .padding(FetchBirdSpacing.ScreenHorizontal),
                 contentAlignment = Alignment.Center
             ) {
-                EmptyState(title = "No conflict selected", description = "Return to Downloads to inspect active transfers.")
+                EmptyState(
+                    title = stringResource(R.string.conflict_empty_title),
+                    description = stringResource(R.string.conflict_empty_desc)
+                )
             }
             return@Scaffold
         }
 
         if (showDiscardDialog) {
             ConfirmationDialog(
-                title = "Discard downloaded file?",
-                message = "Cancel \"${item.displayName}\" and delete the staged download data permanently?",
-                confirmLabel = "Discard file",
+                title = stringResource(R.string.conflict_discard_title),
+                message = stringResource(R.string.conflict_discard_msg, item.displayName),
+                confirmLabel = stringResource(R.string.conflict_discard_confirm),
                 isDestructive = true,
                 onConfirm = {
                     showDiscardDialog = false
@@ -125,19 +130,22 @@ fun StorageConflictScreen(
                 FetchBirdCard(contentPadding = PaddingValues(FetchBirdSpacing.Lg)) {
                     Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                         StatusIndicator(
-                            text = "File already exists",
+                            text = stringResource(R.string.conflict_exists_badge),
                             textColor = FetchbirdTokens.StatusWarning,
                             containerColor = FetchbirdTokens.StatusWarning.copy(alpha = 0.14f),
                             icon = Icons.Outlined.FolderSpecial
                         )
                         Text(item.displayName, style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
                         Text(
-                            text = "Your download finished (${FormatUtils.formatBytes(item.downloadedBytes)}) and is safely held in temporary staging. Choose how to save it.",
+                            text = stringResource(
+                                R.string.conflict_hero_desc,
+                                FormatUtils.formatBytes(item.downloadedBytes)
+                            ),
                             style = FetchbirdType.Body,
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
                         Text(
-                            text = item.destinationUri ?: "Default downloads folder",
+                            text = item.destinationUri ?: stringResource(R.string.conflict_default_folder),
                             style = FetchbirdType.MonoLog,
                             color = FetchbirdTokens.OnSurfaceVariant,
                             maxLines = 2,
@@ -148,15 +156,31 @@ fun StorageConflictScreen(
             }
 
             item(key = "conflict_options_hdr", contentType = "header") {
-                SectionHeader(title = "Resolution options")
+                SectionHeader(title = stringResource(R.string.conflict_options_header))
             }
 
             item(key = "conflict_options", contentType = "options") {
                 val options = listOf(
-                    Triple(ConflictPolicy.AUTO_RENAME, "Keep both files (recommended)", "Saves with a numbered suffix such as (1)."),
-                    Triple(ConflictPolicy.OVERWRITE, "Replace existing file", "Overwrites the existing file in your folder."),
-                    Triple(ConflictPolicy.DEDUPLICATE, "Check matching file", "Compare file size and reuse if identical."),
-                    Triple(ConflictPolicy.REPICK_SAF, "Save to another folder", "Pick a different destination folder.")
+                    Triple(
+                        ConflictPolicy.AUTO_RENAME,
+                        stringResource(R.string.conflict_option_keep_both),
+                        stringResource(R.string.conflict_option_keep_both_desc)
+                    ),
+                    Triple(
+                        ConflictPolicy.OVERWRITE,
+                        stringResource(R.string.conflict_option_replace),
+                        stringResource(R.string.conflict_option_replace_desc)
+                    ),
+                    Triple(
+                        ConflictPolicy.DEDUPLICATE,
+                        stringResource(R.string.conflict_option_dedupe),
+                        stringResource(R.string.conflict_option_dedupe_desc)
+                    ),
+                    Triple(
+                        ConflictPolicy.REPICK_SAF,
+                        stringResource(R.string.conflict_option_repick),
+                        stringResource(R.string.conflict_option_repick_desc)
+                    )
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                     options.forEach { (policy, title, desc) ->
@@ -197,7 +221,10 @@ fun StorageConflictScreen(
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = if (policy == ConflictPolicy.REPICK_SAF && pickedTreeUri != null) {
-                                            "Selected: ${SafManager.describeTreeUri(pickedTreeUri)}"
+                                            stringResource(
+                                                R.string.conflict_selected_folder,
+                                                SafManager.describeTreeUri(pickedTreeUri)
+                                            )
                                         } else desc,
                                         style = FetchbirdType.Supporting,
                                         color = if (selected) FetchbirdTokens.OnPrimaryContainer.copy(alpha = 0.85f) else FetchbirdTokens.OnSurfaceVariant
@@ -214,7 +241,7 @@ fun StorageConflictScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                         Icon(Icons.Outlined.Shield, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(18.dp))
                         Text(
-                            text = "Existing files on your device stay untouched until you confirm.",
+                            text = stringResource(R.string.conflict_safeguard),
                             style = FetchbirdType.Supporting,
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
@@ -226,7 +253,7 @@ fun StorageConflictScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                     val needsFolderPick = selectedPolicy == ConflictPolicy.REPICK_SAF && pickedTreeUri == null
                     PrimaryButton(
-                        text = if (needsFolderPick) "Choose destination folder" else "Resolve & save file",
+                        text = if (needsFolderPick) stringResource(R.string.conflict_action_pick_folder) else stringResource(R.string.conflict_action_resolve),
                         onClick = {
                             if (needsFolderPick) {
                                 safLauncher.launch(null)
@@ -239,7 +266,7 @@ fun StorageConflictScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     SecondaryButton(
-                        text = "Decide later",
+                        text = stringResource(R.string.conflict_action_decide_later),
                         onClick = onBack,
                         icon = Icons.Outlined.HourglassTop,
                         modifier = Modifier.fillMaxWidth()
@@ -255,7 +282,7 @@ fun StorageConflictScreen(
                     ) {
                         Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(FetchBirdIconSizes.Sm))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Discard staged download", style = FetchbirdType.ButtonLabel)
+                        Text(stringResource(R.string.conflict_action_discard), style = FetchbirdType.ButtonLabel)
                     }
                 }
             }

@@ -423,10 +423,10 @@ fun DiagnosticsViewerScreen(
             } else {
                 items(filtered.take(40), key = { it.id }, contentType = { "event_card" }) { ev ->
                     val (lvlLabel, lvlFg, lvlBg) = when (ev.level) {
-                        EventLevel.ERROR -> Triple("Error", FetchbirdTokens.OnErrorContainer, FetchbirdTokens.ErrorContainer)
-                        EventLevel.WARN -> Triple("Warning", FetchbirdTokens.StatusWarning, FetchbirdTokens.StatusWarning.copy(alpha = 0.14f))
-                        EventLevel.INFO -> Triple("Info", FetchbirdTokens.Primary, FetchbirdTokens.PrimaryContainer)
-                        EventLevel.DEBUG -> Triple("Debug", FetchbirdTokens.OnSurfaceVariant, FetchbirdTokens.SurfaceContainer)
+                        EventLevel.ERROR -> Triple(stringResource(R.string.level_error), FetchbirdTokens.OnErrorContainer, FetchbirdTokens.ErrorContainer)
+                        EventLevel.WARN -> Triple(stringResource(R.string.level_warning), FetchbirdTokens.StatusWarning, FetchbirdTokens.StatusWarning.copy(alpha = 0.14f))
+                        EventLevel.INFO -> Triple(stringResource(R.string.level_info), FetchbirdTokens.Primary, FetchbirdTokens.PrimaryContainer)
+                        EventLevel.DEBUG -> Triple(stringResource(R.string.level_debug), FetchbirdTokens.OnSurfaceVariant, FetchbirdTokens.SurfaceContainer)
                     }
                     val displayMsg = DiagnosticsRedactor.redact(
                         ev.messageRedacted,

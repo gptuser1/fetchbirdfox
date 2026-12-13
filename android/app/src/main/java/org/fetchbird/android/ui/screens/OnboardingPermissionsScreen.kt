@@ -51,9 +51,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import org.fetchbird.android.R
 import org.fetchbird.android.data.preferences.AppSettingsState
 import org.fetchbird.android.ui.components.FetchBirdCard
 import org.fetchbird.android.ui.components.FetchbirdStackTopBar
@@ -112,7 +114,7 @@ fun OnboardingPermissionsScreen(
     Scaffold(
         containerColor = FetchbirdTokens.Background,
         topBar = {
-            FetchbirdStackTopBar(title = "Permissions & setup", onBack = onBack)
+            FetchbirdStackTopBar(title = stringResource(R.string.onboarding_title), onBack = onBack)
         }
     ) { innerPadding ->
         LazyColumn(
@@ -131,10 +133,10 @@ fun OnboardingPermissionsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                             Icon(Icons.Outlined.VerifiedUser, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(FetchBirdIconSizes.Md))
-                            Text("Private, fast, and reliable", style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
+                            Text(stringResource(R.string.onboarding_intro_title), style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
                         }
                         Text(
-                            text = "FetchBird runs locally with no accounts or analytics. Grant only the permissions you want for background downloads and your preferred folder.",
+                            text = stringResource(R.string.onboarding_intro_desc),
                             style = FetchbirdType.Body,
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
@@ -154,22 +156,22 @@ fun OnboardingPermissionsScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = FetchBirdSpacing.Sm)) {
                                 Icon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(FetchBirdIconSizes.Md))
                                 Spacer(modifier = Modifier.width(FetchBirdSpacing.Sm))
-                                Text("Download notifications", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                                Text(stringResource(R.string.onboarding_notifications_title), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
                             }
                             StatusIndicator(
-                                text = if (notifyGranted) "Granted" else "Needed",
+                                text = if (notifyGranted) stringResource(R.string.onboarding_status_granted) else stringResource(R.string.onboarding_status_needed),
                                 textColor = if (notifyGranted) FetchbirdTokens.StatusSuccess else FetchbirdTokens.StatusWarning,
                                 containerColor = if (notifyGranted) FetchbirdTokens.StatusSuccess.copy(alpha = 0.14f) else FetchbirdTokens.StatusWarning.copy(alpha = 0.14f)
                             )
                         }
                         Text(
-                            text = "Shows live transfer progress and pause controls in your notification shade.",
+                            text = stringResource(R.string.onboarding_notifications_desc),
                             style = FetchbirdType.Supporting,
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
                         if (!notifyGranted) {
                             PrimaryButton(
-                                text = "Allow notifications",
+                                text = stringResource(R.string.onboarding_action_allow_notifications),
                                 onClick = {
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                         notifyLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -194,10 +196,10 @@ fun OnboardingPermissionsScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = FetchBirdSpacing.Sm)) {
                                 Icon(Icons.Outlined.FolderOpen, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(FetchBirdIconSizes.Md))
                                 Spacer(modifier = Modifier.width(FetchBirdSpacing.Sm))
-                                Text("Download folder", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                                Text(stringResource(R.string.settings_folder_title), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
                             }
                             StatusIndicator(
-                                text = if (settingsState.defaultSafTreeUri != null) "Selected" else "Default",
+                                text = if (settingsState.defaultSafTreeUri != null) stringResource(R.string.cd_selected) else stringResource(R.string.onboarding_status_default),
                                 textColor = FetchbirdTokens.Primary,
                                 containerColor = FetchbirdTokens.PrimaryContainer
                             )
@@ -208,7 +210,7 @@ fun OnboardingPermissionsScreen(
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
                         SecondaryButton(
-                            text = "Choose folder",
+                            text = stringResource(R.string.onboarding_action_choose_folder),
                             onClick = onPickSafTree,
                             icon = Icons.Outlined.FolderOpen,
                             modifier = Modifier.fillMaxWidth()
@@ -229,21 +231,21 @@ fun OnboardingPermissionsScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = FetchBirdSpacing.Sm)) {
                                 Icon(Icons.Outlined.Bolt, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(FetchBirdIconSizes.Md))
                                 Spacer(modifier = Modifier.width(FetchBirdSpacing.Sm))
-                                Text("Unrestricted background battery", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                                Text(stringResource(R.string.onboarding_battery_title), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
                             }
                             StatusIndicator(
-                                text = if (batteryExempt) "Enabled" else "Recommended",
+                                text = if (batteryExempt) stringResource(R.string.common_status_enabled) else stringResource(R.string.onboarding_status_recommended),
                                 textColor = if (batteryExempt) FetchbirdTokens.StatusSuccess else FetchbirdTokens.OnSurfaceVariant,
                                 containerColor = if (batteryExempt) FetchbirdTokens.StatusSuccess.copy(alpha = 0.14f) else FetchbirdTokens.SurfaceContainer
                             )
                         }
                         Text(
-                            text = "Helps large multi-gigabyte downloads finish reliably when the screen is off.",
+                            text = stringResource(R.string.onboarding_battery_desc),
                             style = FetchbirdType.Supporting,
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
                         SecondaryButton(
-                            text = if (batteryExempt) "Battery optimization configured" else "Open battery settings",
+                            text = if (batteryExempt) stringResource(R.string.onboarding_action_battery_configured) else stringResource(R.string.onboarding_action_open_battery_settings),
                             onClick = {
                                 runCatching {
                                     val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
@@ -261,10 +263,10 @@ fun OnboardingPermissionsScreen(
 
             // Initial Download Defaults
             item(key = "onb_defaults", contentType = "defaults") {
-                SettingsGroup(title = "Default download behavior") {
+                SettingsGroup(title = stringResource(R.string.onboarding_defaults_title)) {
                     SettingsToggleRow(
-                        title = "Require Wi-Fi for large files",
-                        subtitle = "Pause transfers larger than 50 MB on mobile data",
+                        title = stringResource(R.string.settings_wifi_large_title),
+                        subtitle = stringResource(R.string.onboarding_wifi_only_subtitle),
                         checked = wifiOnly,
                         onCheckedChange = { wifiOnly = it }
                     )
@@ -281,12 +283,17 @@ fun OnboardingPermissionsScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Outlined.Tune, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(FetchBirdIconSizes.Md))
                                 Spacer(modifier = Modifier.width(FetchBirdSpacing.Sm))
-                                Text("Parallel connections", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                                Text(stringResource(R.string.common_parallel_connections), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
                             }
                             Text("$workerCount", style = FetchbirdType.MonoMetricMd, color = FetchbirdTokens.Primary)
                         }
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
-                            listOf(4 to "4", 8 to "8 (Fast)", 12 to "12", 16 to "16 (Max)").forEach { (cnt, label) ->
+                            listOf(
+                                4 to "4",
+                                8 to stringResource(R.string.onboarding_worker_option_fast),
+                                12 to "12",
+                                16 to stringResource(R.string.onboarding_worker_option_max)
+                            ).forEach { (cnt, label) ->
                                 val active = workerCount == cnt
                                 Surface(
                                     color = if (active) FetchbirdTokens.PrimaryContainer else FetchbirdTokens.SurfaceContainer,
@@ -318,7 +325,7 @@ fun OnboardingPermissionsScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                         Icon(Icons.Outlined.Memory, contentDescription = null, tint = FetchbirdTokens.OnSurfaceVariant, modifier = Modifier.size(18.dp))
                         Text(
-                            text = "Long background transfers automatically use Android User-Initiated Data Transfer jobs for OS compliance.",
+                            text = stringResource(R.string.onboarding_background_jobs_note),
                             style = FetchbirdType.Supporting,
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
@@ -328,7 +335,7 @@ fun OnboardingPermissionsScreen(
 
             item(key = "onb_done", contentType = "cta") {
                 PrimaryButton(
-                    text = "Done",
+                    text = stringResource(R.string.onboarding_action_done),
                     onClick = { onCompleteSetup(wifiOnly, workerCount) },
                     icon = Icons.Outlined.Check,
                     modifier = Modifier.fillMaxWidth()

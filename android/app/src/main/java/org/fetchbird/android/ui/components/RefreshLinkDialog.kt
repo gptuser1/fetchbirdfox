@@ -32,8 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.fetchbird.android.R
 import org.fetchbird.android.domain.model.DownloadItem
 import org.fetchbird.android.domain.util.FormatUtils
 import org.fetchbird.android.ui.theme.FetchBirdDimensions
@@ -65,7 +67,7 @@ fun RefreshLinkDialog(
         },
         title = {
             Text(
-                text = "Refresh download link",
+                text = stringResource(R.string.refresh_link_title),
                 style = FetchbirdType.SectionHeading,
                 color = FetchbirdTokens.OnSurface
             )
@@ -73,7 +75,11 @@ fun RefreshLinkDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                 Text(
-                    text = "Paste a fresh URL for \"${item.displayName}\". FetchBird will keep ${FormatUtils.formatBytes(item.downloadedBytes)} already staged and resume.",
+                    text = stringResource(
+                        R.string.refresh_link_message,
+                        item.displayName,
+                        FormatUtils.formatBytes(item.downloadedBytes)
+                    ),
                     style = FetchbirdType.BodySm,
                     color = FetchbirdTokens.OnSurfaceVariant
                 )
@@ -94,7 +100,7 @@ fun RefreshLinkDialog(
                     ) {
                         Icon(Icons.Outlined.ContentPaste, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Paste", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
+                        Text(stringResource(R.string.common_paste), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
                     }
                 }
                 Row(
@@ -110,7 +116,7 @@ fun RefreshLinkDialog(
                     Box(modifier = Modifier.weight(1f)) {
                         if (newUrl.isEmpty()) {
                             Text(
-                                text = "Paste fresh HTTP(S) URL",
+                                text = stringResource(R.string.refresh_link_input_hint),
                                 style = FetchbirdType.BodySm,
                                 color = FetchbirdTokens.OnSurfaceVariant,
                                 maxLines = 1,
@@ -138,7 +144,7 @@ fun RefreshLinkDialog(
                 }
             ) {
                 Text(
-                    text = "Update & resume",
+                    text = stringResource(R.string.refresh_link_submit),
                     style = FetchbirdType.ButtonLabel,
                     color = if (valid) FetchbirdTokens.Primary else FetchbirdTokens.Outline
                 )
@@ -146,7 +152,7 @@ fun RefreshLinkDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant)
+                Text(stringResource(R.string.action_cancel), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant)
             }
         }
     )

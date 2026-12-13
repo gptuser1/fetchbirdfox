@@ -34,9 +34,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import org.fetchbird.android.R
 import org.fetchbird.android.domain.model.DownloadItem
 import org.fetchbird.android.domain.util.FormatUtils
 import org.fetchbird.android.storage.ArchiveEntryInfo
@@ -64,7 +66,7 @@ fun ArchiveInspectorDialog(
         loadError = null
         ArchiveInspector.inspectZip(context, item.finalFileUri)
             .onSuccess { entries = it }
-            .onFailure { loadError = it.message ?: "Unable to read archive contents" }
+            .onFailure { loadError = it.message ?: context.getString(R.string.archive_read_error) }
         loading = false
     }
 
@@ -107,7 +109,7 @@ fun ArchiveInspectorDialog(
                                 strokeWidth = 2.dp,
                                 color = FetchbirdTokens.Primary
                             )
-                            Text("Reading archive index...", style = FetchbirdType.BodySm, color = FetchbirdTokens.OnSurfaceVariant)
+                            Text(stringResource(R.string.archive_reading_index), style = FetchbirdType.BodySm, color = FetchbirdTokens.OnSurfaceVariant)
                         }
                     }
                     loadError != null -> {
@@ -119,7 +121,11 @@ fun ArchiveInspectorDialog(
                     }
                     else -> {
                         Text(
-                            text = "$fileCount files · ${FormatUtils.formatBytes(totalUncompressed)} extracted",
+                            text = stringResource(
+                                R.string.archive_summary,
+                                fileCount,
+                                FormatUtils.formatBytes(totalUncompressed)
+                            ),
                             style = FetchbirdType.Supporting,
                             color = FetchbirdTokens.OnSurfaceVariant
                         )
@@ -183,14 +189,18 @@ fun ArchiveInspectorDialog(
                             ).onSuccess { res ->
                                 Toast.makeText(
                                     context,
-                                    "Extracted ${res.extractedCount} files to ${res.targetFolderLabel}",
+                                    context.getString(
+                                        R.string.archive_extracted_toast,
+                                        res.extractedCount,
+                                        res.targetFolderLabel
+                                    ),
                                     Toast.LENGTH_LONG
                                 ).show()
                                 onDismiss()
                             }.onFailure { err ->
                                 Toast.makeText(
                                     context,
-                                    err.message ?: "Extraction failed",
+                                    err.message ?: context.getString(R.string.archive_extract_error),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -199,7 +209,7 @@ fun ArchiveInspectorDialog(
                     }
                 ) {
                     Text(
-                        text = if (extracting) "Extracting..." else "Extract all",
+                        text = if (extracting) stringResource(R.string.archive_extracting) else stringResource(R.string.archive_extract_all),
                         style = FetchbirdType.ButtonLabel,
                         color = FetchbirdTokens.Primary
                     )
@@ -211,7 +221,7 @@ fun ArchiveInspectorDialog(
                 enabled = !extracting,
                 onClick = onDismiss
             ) {
-                Text("Close", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant)
+                Text(stringResource(R.string.action_close), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant)
             }
         }
     )

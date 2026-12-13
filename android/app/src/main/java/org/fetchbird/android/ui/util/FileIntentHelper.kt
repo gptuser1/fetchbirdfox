@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import org.fetchbird.android.R
 import org.fetchbird.android.storage.saf.SafManager
 import java.io.File
 import java.util.Locale
@@ -58,7 +59,7 @@ object FileIntentHelper {
             putExtra(Intent.EXTRA_SUBJECT, displayName)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        return Intent.createChooser(send, "Share $displayName").apply {
+        return Intent.createChooser(send, context.getString(R.string.file_share_chooser_title, displayName)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
@@ -71,15 +72,15 @@ object FileIntentHelper {
     ) {
         val intent = buildOpenIntent(context, uriString, displayName, contentType)
         if (intent == null) {
-            Toast.makeText(context, "File location is unavailable", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_file_location_unavailable), Toast.LENGTH_SHORT).show()
             return
         }
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "No app installed to open this file type", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_no_app_to_open_file), Toast.LENGTH_SHORT).show()
         } catch (_: SecurityException) {
-            Toast.makeText(context, "File permission unavailable", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_file_permission_unavailable), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -91,13 +92,13 @@ object FileIntentHelper {
     ) {
         val intent = buildShareIntent(context, uriString, displayName, contentType)
         if (intent == null) {
-            Toast.makeText(context, "File location is unavailable", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_file_location_unavailable), Toast.LENGTH_SHORT).show()
             return
         }
         try {
             context.startActivity(intent)
         } catch (_: Exception) {
-            Toast.makeText(context, "Unable to share this file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_unable_to_share_file), Toast.LENGTH_SHORT).show()
         }
     }
 }

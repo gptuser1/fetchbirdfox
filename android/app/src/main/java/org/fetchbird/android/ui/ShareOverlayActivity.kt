@@ -91,6 +91,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -100,6 +101,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.fetchbird.android.FetchBirdApp
+import org.fetchbird.android.R
 import org.fetchbird.android.data.preferences.AppSettingsState
 import org.fetchbird.android.domain.model.PlaylistProbeResult
 import org.fetchbird.android.domain.model.ProbeMetadata
@@ -184,7 +186,7 @@ class ShareOverlayActivity : ComponentActivity() {
             targetUrlState.value = extracted
             titleHintState.value = subject
         } else {
-            Toast.makeText(applicationContext, "No downloadable HTTP/HTTPS or magnet link found in shared text.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(applicationContext, getString(R.string.share_overlay_no_link), Toast.LENGTH_SHORT).show()
             finish()
         }
     }
@@ -492,7 +494,7 @@ private fun ShareOverlaySheetHost(
                                     .padding(end = FetchBirdSpacing.Sm)
                             ) {
                                 val platformLabel = probed?.socialPlatform
-                                    ?: if (initialIsSocial) SocialUrlClassifier.detectPlatformLabel(sharedUrl) else "Direct link"
+                                    ?: if (initialIsSocial) SocialUrlClassifier.detectPlatformLabel(sharedUrl) else stringResource(R.string.share_overlay_direct_link)
                                 StatusIndicator(
                                     text = platformLabel,
                                     textColor = FetchbirdTokens.OnPrimaryContainer,
@@ -500,7 +502,7 @@ private fun ShareOverlaySheetHost(
                                 )
                                 playlistResult?.let { pl ->
                                     StatusIndicator(
-                                        text = "${pl.entries.size} videos",
+                                        text = stringResource(R.string.share_overlay_videos_count, pl.entries.size),
                                         textColor = FetchbirdTokens.OnSurfaceVariant,
                                         containerColor = FetchbirdTokens.Surface
                                     )
@@ -518,7 +520,7 @@ private fun ShareOverlaySheetHost(
                                         color = FetchbirdTokens.Primary
                                     )
                                     Text(
-                                        text = if (isExplicitPlaylist) "Loading playlist..." else "Checking formats...",
+                                        text = if (isExplicitPlaylist) stringResource(R.string.share_overlay_loading_playlist) else stringResource(R.string.share_overlay_checking_formats),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.Primary
                                     )
@@ -533,7 +535,7 @@ private fun ShareOverlaySheetHost(
                                     }
                                     if (probeError != null) {
                                         Text(
-                                            text = "Retry",
+                                            text = stringResource(R.string.action_retry),
                                             style = FetchbirdType.Supporting.copy(fontWeight = FontWeight.SemiBold),
                                             color = FetchbirdTokens.Primary,
                                             modifier = Modifier.clickable { triggerProbe(sharedUrl) }
@@ -549,7 +551,7 @@ private fun ShareOverlaySheetHost(
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                                        contentDescription = "Open full screen",
+                                        contentDescription = stringResource(R.string.cd_open_full_screen),
                                         tint = FetchbirdTokens.OnSurfaceVariant,
                                         modifier = Modifier.size(FetchBirdIconSizes.Md)
                                     )
@@ -560,7 +562,7 @@ private fun ShareOverlaySheetHost(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Close,
-                                        contentDescription = "Close",
+                                        contentDescription = stringResource(R.string.action_close),
                                         tint = FetchbirdTokens.OnSurfaceVariant,
                                         modifier = Modifier.size(FetchBirdIconSizes.Md)
                                     )
@@ -574,7 +576,7 @@ private fun ShareOverlaySheetHost(
                                     ?.substringBeforeLast('.')
                                     ?.takeIf { it.isNotBlank() && it != "watch" && it != "video" && it != "playlist" }
                                 ?: titleHint
-                                ?: if (isExplicitPlaylist) "Playlist" else "Download link"
+                                ?: if (isExplicitPlaylist) stringResource(R.string.share_overlay_playlist_fallback) else stringResource(R.string.share_overlay_download_link)
                             Text(
                                 text = headerTitle,
                                 style = FetchbirdType.SectionHeading,
@@ -638,7 +640,7 @@ private fun ShareOverlaySheetHost(
                                     ) {
                                         Icon(Icons.Outlined.Refresh, contentDescription = null, tint = FetchbirdTokens.OnErrorContainer, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Retry", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnErrorContainer)
+                                        Text(stringResource(R.string.action_retry), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnErrorContainer)
                                     }
                                 }
                             }
@@ -659,8 +661,8 @@ private fun ShareOverlaySheetHost(
                                         horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Xs)
                                     ) {
                                         listOf(
-                                            Triple(false, "Video", Icons.Outlined.Videocam),
-                                            Triple(true, "Audio only", Icons.Outlined.Audiotrack)
+                                            Triple(false, stringResource(R.string.share_overlay_tab_video), Icons.Outlined.Videocam),
+                                            Triple(true, stringResource(R.string.share_overlay_tab_audio_only), Icons.Outlined.Audiotrack)
                                         ).forEach { (audioTab, label, icon) ->
                                             val active = isAudioMode == audioTab
                                             Surface(
@@ -777,7 +779,7 @@ private fun ShareOverlaySheetHost(
                                                     if (isSelected) {
                                                         Icon(
                                                             imageVector = Icons.Outlined.CheckCircle,
-                                                            contentDescription = "Selected",
+                                                            contentDescription = stringResource(R.string.cd_selected),
                                                             tint = FetchbirdTokens.Primary,
                                                             modifier = Modifier.size(18.dp)
                                                         )
@@ -803,12 +805,12 @@ private fun ShareOverlaySheetHost(
                                 ) {
                                     Column(modifier = Modifier.weight(1f).padding(end = FetchBirdSpacing.Sm)) {
                                         Text(
-                                            text = "Playlist videos",
+                                            text = stringResource(R.string.share_overlay_playlist_videos),
                                             style = FetchbirdType.Supporting,
                                             color = FetchbirdTokens.OnSurfaceVariant
                                         )
                                         Text(
-                                            text = "${selectedPlaylistIds.size} of ${pl.entries.size} selected",
+                                            text = stringResource(R.string.add_download_selected_count, selectedPlaylistIds.size, pl.entries.size),
                                             style = FetchbirdType.ItemTitle,
                                             color = FetchbirdTokens.OnSurface
                                         )
@@ -820,7 +822,7 @@ private fun ShareOverlaySheetHost(
                                         }
                                     ) {
                                         Text(
-                                            text = if (allSelected) "Clear" else "Select all",
+                                            text = if (allSelected) stringResource(R.string.common_clear) else stringResource(R.string.action_select_all),
                                             style = FetchbirdType.ButtonLabel,
                                             color = FetchbirdTokens.Primary
                                         )
@@ -843,7 +845,7 @@ private fun ShareOverlaySheetHost(
                                         colors = CheckboxDefaults.colors(checkedColor = FetchbirdTokens.Primary)
                                     )
                                     Text(
-                                        text = "Save into playlist subfolder",
+                                        text = stringResource(R.string.add_download_playlist_subfolder),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.OnSurface
                                     )
@@ -889,7 +891,7 @@ private fun ShareOverlaySheetHost(
                                 }
                                 if (pl.entries.size > 40) {
                                     Text(
-                                        text = "+ ${pl.entries.size - 40} more videos included",
+                                        text = stringResource(R.string.share_overlay_more_videos, pl.entries.size - 40),
                                         style = FetchbirdType.Supporting,
                                         color = FetchbirdTokens.OnSurfaceVariant
                                     )
@@ -900,7 +902,7 @@ private fun ShareOverlaySheetHost(
                         if (!isExplicitPlaylist) {
                             // Editable File Name
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("File name", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                                Text(stringResource(R.string.add_download_file_name), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -915,7 +917,7 @@ private fun ShareOverlaySheetHost(
                                     Spacer(modifier = Modifier.width(FetchBirdSpacing.Sm))
                                     Box(modifier = Modifier.weight(1f)) {
                                         if (filename.isEmpty()) {
-                                            Text("Enter file name", style = FetchbirdType.Body, color = FetchbirdTokens.OnSurfaceVariant)
+                                            Text(stringResource(R.string.add_download_file_name_hint), style = FetchbirdType.Body, color = FetchbirdTokens.OnSurfaceVariant)
                                         }
                                         BasicTextField(
                                             value = filename,
@@ -949,9 +951,13 @@ private fun ShareOverlaySheetHost(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                        Text("Save to", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                                        Text(stringResource(R.string.share_overlay_save_to), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                                         Text(
-                                            text = "${settingsState.defaultSafDisplayPath} (${FormatUtils.formatBytes(freeBytes)} free)",
+                                            text = stringResource(
+                                                R.string.share_overlay_folder_summary,
+                                                settingsState.defaultSafDisplayPath,
+                                                FormatUtils.formatBytes(freeBytes)
+                                            ),
                                             style = FetchbirdType.BodySm,
                                             color = FetchbirdTokens.OnSurface,
                                             maxLines = 1,
@@ -964,7 +970,7 @@ private fun ShareOverlaySheetHost(
                                     ) {
                                         Icon(Icons.AutoMirrored.Outlined.DriveFileMove, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Change", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
+                                        Text(stringResource(R.string.settings_change), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
                                     }
                                 }
 
@@ -981,11 +987,11 @@ private fun ShareOverlaySheetHost(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(Icons.Outlined.Tune, contentDescription = null, tint = FetchbirdTokens.OnSurfaceVariant, modifier = Modifier.size(18.dp))
                                         Spacer(modifier = Modifier.width(FetchBirdSpacing.Sm))
-                                        Text("Download options", style = FetchbirdType.Body, color = FetchbirdTokens.OnSurface)
+                                        Text(stringResource(R.string.add_download_options), style = FetchbirdType.Body, color = FetchbirdTokens.OnSurface)
                                     }
                                     Icon(
                                         imageVector = if (showAdvanced) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                                        contentDescription = if (showAdvanced) "Hide download options" else "Show download options",
+                                        contentDescription = if (showAdvanced) stringResource(R.string.cd_hide_download_options) else stringResource(R.string.cd_show_download_options),
                                         tint = FetchbirdTokens.OnSurfaceVariant
                                     )
                                 }
@@ -1000,7 +1006,7 @@ private fun ShareOverlaySheetHost(
                                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                                                 Icon(Icons.Outlined.Wifi, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(18.dp))
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text("Wi-Fi only", style = FetchbirdType.Body, color = FetchbirdTokens.OnSurface)
+                                                Text(stringResource(R.string.add_download_wifi_only), style = FetchbirdType.Body, color = FetchbirdTokens.OnSurface)
                                             }
                                             Switch(
                                                 checked = wifiOnly,
@@ -1020,7 +1026,7 @@ private fun ShareOverlaySheetHost(
                                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                                                 Icon(Icons.Outlined.VerifiedUser, contentDescription = null, tint = FetchbirdTokens.OnSurfaceVariant, modifier = Modifier.size(18.dp))
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text("Verify SHA-256 checksum", style = FetchbirdType.Body, color = FetchbirdTokens.OnSurface)
+                                                Text(stringResource(R.string.add_download_verify_checksum), style = FetchbirdType.Body, color = FetchbirdTokens.OnSurface)
                                             }
                                             Switch(
                                                 checked = verifyChecksum,
@@ -1045,7 +1051,7 @@ private fun ShareOverlaySheetHost(
                                             ) {
                                                 Box(modifier = Modifier.weight(1f)) {
                                                     if (checksumInput.isEmpty()) {
-                                                        Text("Optional 64-character SHA-256 hash", style = FetchbirdType.BodySm, color = FetchbirdTokens.OnSurfaceVariant)
+                                                        Text(stringResource(R.string.share_overlay_checksum_hint), style = FetchbirdType.BodySm, color = FetchbirdTokens.OnSurfaceVariant)
                                                     }
                                                     BasicTextField(
                                                         value = checksumInput,
@@ -1066,8 +1072,8 @@ private fun ShareOverlaySheetHost(
                                                 horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
                                             ) {
                                                 listOf(
-                                                    Triple(clipStart, "Trim start (00:30)", { v: String -> clipStart = v }),
-                                                    Triple(clipEnd, "Trim end (02:00)", { v: String -> clipEnd = v })
+                                                    Triple(clipStart, stringResource(R.string.share_overlay_trim_start_hint), { v: String -> clipStart = v }),
+                                                    Triple(clipEnd, stringResource(R.string.share_overlay_trim_end_hint), { v: String -> clipEnd = v })
                                                 ).forEach { (value, hint, onChange) ->
                                                     Box(
                                                         modifier = Modifier
@@ -1099,7 +1105,7 @@ private fun ShareOverlaySheetHost(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.SpaceBetween
                                             ) {
-                                                Text("Parallel connections", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                                                Text(stringResource(R.string.common_parallel_connections), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                                                 Text("${workerSlider.toInt()}", style = FetchbirdType.MonoMetricSm, color = FetchbirdTokens.Primary)
                                             }
                                             Slider(
@@ -1133,14 +1139,14 @@ private fun ShareOverlaySheetHost(
                         horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
                     ) {
                         SecondaryButton(
-                            text = "Queue",
+                            text = stringResource(R.string.share_overlay_action_queue),
                             onClick = { submitTask(startImmediately = false) },
                             enabled = canSubmit,
                             icon = Icons.AutoMirrored.Outlined.PlaylistAdd,
                             modifier = Modifier.weight(1f)
                         )
                         PrimaryButton(
-                            text = if (isExplicitPlaylist && playlistResult != null) "Download (${selectedPlaylistIds.size})" else "Download",
+                            text = if (isExplicitPlaylist && playlistResult != null) stringResource(R.string.share_overlay_action_download_count, selectedPlaylistIds.size) else stringResource(R.string.action_download),
                             onClick = { submitTask(startImmediately = true) },
                             enabled = canSubmit,
                             icon = Icons.Outlined.Download,

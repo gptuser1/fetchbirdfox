@@ -52,12 +52,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import org.fetchbird.android.R
 import org.fetchbird.android.domain.model.CustomHeaderEntry
 import org.fetchbird.android.domain.model.ProbeMetadata
 import org.fetchbird.android.ui.components.FetchBirdCard
@@ -106,7 +108,7 @@ fun BearerHeadersScreen(
     Scaffold(
         containerColor = FetchbirdTokens.Background,
         topBar = {
-            FetchbirdStackTopBar(title = "Custom headers & tokens", onBack = onBack)
+            FetchbirdStackTopBar(title = stringResource(R.string.settings_custom_headers_title), onBack = onBack)
         }
     ) { innerPadding ->
         LazyColumn(
@@ -127,10 +129,10 @@ fun BearerHeadersScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = FetchBirdSpacing.Sm)) {
-                            Text("Target domain", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                            Text(stringResource(R.string.bearer_target_domain), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                             Text(targetHost, style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        StatusIndicator("Domain-scoped", FetchbirdTokens.Primary, FetchbirdTokens.PrimaryContainer)
+                        StatusIndicator(stringResource(R.string.bearer_domain_scoped), FetchbirdTokens.Primary, FetchbirdTokens.PrimaryContainer)
                     }
                 }
             }
@@ -144,7 +146,7 @@ fun BearerHeadersScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Authorization token", style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
+                            Text(stringResource(R.string.bearer_authorization_token), style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface)
                             TextButton(
                                 onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -154,7 +156,7 @@ fun BearerHeadersScreen(
                             ) {
                                 Icon(Icons.Outlined.ContentPaste, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Paste", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
+                                Text(stringResource(R.string.common_paste), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary)
                             }
                         }
 
@@ -192,7 +194,7 @@ fun BearerHeadersScreen(
                         ) {
                             Box(modifier = Modifier.weight(1f)) {
                                 if (tokenInput.isEmpty()) {
-                                    Text("Enter token or secret value", style = FetchbirdType.Body, color = FetchbirdTokens.OnSurfaceVariant)
+                                    Text(stringResource(R.string.bearer_token_hint), style = FetchbirdType.Body, color = FetchbirdTokens.OnSurfaceVariant)
                                 }
                                 BasicTextField(
                                     value = tokenInput,
@@ -210,7 +212,7 @@ fun BearerHeadersScreen(
                             ) {
                                 Icon(
                                     imageVector = if (showToken) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = if (showToken) "Hide token" else "Show token",
+                                    contentDescription = if (showToken) stringResource(R.string.cd_hide_token) else stringResource(R.string.cd_show_token),
                                     tint = FetchbirdTokens.OnSurfaceVariant
                                 )
                             }
@@ -227,7 +229,7 @@ fun BearerHeadersScreen(
                             ) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text("${jwtSummary.first} · ${jwtSummary.second}", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp))
-                                    StatusIndicator("JWT decoded", FetchbirdTokens.StatusSuccess, FetchbirdTokens.StatusSuccess.copy(alpha = 0.14f))
+                                    StatusIndicator(stringResource(R.string.bearer_jwt_decoded), FetchbirdTokens.StatusSuccess, FetchbirdTokens.StatusSuccess.copy(alpha = 0.14f))
                                 }
                                 if (jwtSummary.third.isNotEmpty()) {
                                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -243,7 +245,7 @@ fun BearerHeadersScreen(
             }
 
             item(key = "hdr_list_header", contentType = "header") {
-                SectionHeader(title = "Custom headers (${hostHeaders.size})")
+                SectionHeader(title = stringResource(R.string.bearer_custom_headers_count, hostHeaders.size))
             }
 
             items(hostHeaders, key = { it.id }) { header ->
@@ -262,14 +264,14 @@ fun BearerHeadersScreen(
                                 Icon(Icons.Outlined.Lock, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(16.dp))
                                 Text(header.name, style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                                 if (header.originLocked) {
-                                    StatusIndicator("Origin-locked", FetchbirdTokens.Primary, FetchbirdTokens.PrimaryContainer)
+                                    StatusIndicator(stringResource(R.string.bearer_origin_locked), FetchbirdTokens.Primary, FetchbirdTokens.PrimaryContainer)
                                 }
                             }
                             IconButton(
                                 onClick = { onRemoveHeader(header.id) },
                                 modifier = Modifier.size(FetchBirdDimensions.MinTouchTarget)
                             ) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Remove header ${header.name}", tint = FetchbirdTokens.Error)
+                                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.cd_remove_header, header.name), tint = FetchbirdTokens.Error)
                             }
                         }
                         val maskedValue = if (header.isSecret) {
@@ -289,7 +291,7 @@ fun BearerHeadersScreen(
 
             item(key = "hdr_add_btn", contentType = "action") {
                 SecondaryButton(
-                    text = "Add custom header",
+                    text = stringResource(R.string.bearer_add_custom_header),
                     icon = Icons.Outlined.AddCircle,
                     onClick = { showAddDialog = true },
                     modifier = Modifier.fillMaxWidth()
@@ -297,17 +299,17 @@ fun BearerHeadersScreen(
             }
 
             item(key = "hdr_rules", contentType = "settings") {
-                SettingsGroup(title = "Security policy") {
+                SettingsGroup(title = stringResource(R.string.bearer_security_policy)) {
                     SettingsRow(
-                        title = "Strip on cross-origin redirect",
-                        subtitle = "Headers are withheld if redirected to another host",
-                        valueText = "Always on",
+                        title = stringResource(R.string.bearer_strip_cross_origin),
+                        subtitle = stringResource(R.string.bearer_strip_cross_origin_desc),
+                        valueText = stringResource(R.string.bearer_always_on),
                         showChevron = false
                     )
                     SettingsDivider()
                     SettingsRow(
-                        title = "Encrypted in Android Keystore",
-                        subtitle = "Tokens and headers are protected at rest with AES-256-GCM",
+                        title = stringResource(R.string.bearer_keystore_title),
+                        subtitle = stringResource(R.string.bearer_keystore_desc),
                         valueText = "AES-256-GCM",
                         showChevron = false
                     )
@@ -326,7 +328,7 @@ fun BearerHeadersScreen(
                     }
 
                     PrimaryButton(
-                        text = if (downloadId != "none") "Apply & resume download" else "Save headers",
+                        text = if (downloadId != "none") stringResource(R.string.bearer_action_apply_resume) else stringResource(R.string.bearer_action_save_headers),
                         icon = Icons.Outlined.PlayArrow,
                         onClick = {
                             if (tokenInput.isNotBlank()) {
@@ -348,7 +350,7 @@ fun BearerHeadersScreen(
                     )
 
                     SecondaryButton(
-                        text = "Test connection (HEAD)",
+                        text = stringResource(R.string.bearer_action_test_connection),
                         icon = Icons.Outlined.NetworkPing,
                         onClick = {
                             scope.launch {
@@ -359,8 +361,8 @@ fun BearerHeadersScreen(
                                 hostHeaders.forEach { overrides[it.name] = it.value }
                                 val res = onTestProbe("https://$targetHost/", overrides)
                                 probeFeedback = res.fold(
-                                    onSuccess = { "Server responded HTTP ${it.statusCode} (${it.rttMs} ms)" },
-                                    onFailure = { "Connection test failed: ${it.message}" }
+                                    onSuccess = { context.getString(R.string.bearer_probe_success, it.statusCode, it.rttMs) },
+                                    onFailure = { context.getString(R.string.bearer_probe_failure, it.message ?: "") }
                                 )
                             }
                         },
@@ -375,10 +377,10 @@ fun BearerHeadersScreen(
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
             containerColor = FetchbirdTokens.Surface,
-            title = { Text("Add custom header", style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface) },
+            title = { Text(stringResource(R.string.bearer_add_custom_header), style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
-                    Text("Header name", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                    Text(stringResource(R.string.bearer_header_name), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                     BasicTextField(
                         value = newHeaderName,
                         onValueChange = { newHeaderName = it },
@@ -392,7 +394,7 @@ fun BearerHeadersScreen(
                             .background(FetchbirdTokens.SurfaceContainer)
                             .padding(FetchBirdSpacing.Md)
                     )
-                    Text("Header value", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                    Text(stringResource(R.string.bearer_header_value), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                     BasicTextField(
                         value = newHeaderValue,
                         onValueChange = { newHeaderValue = it },
@@ -425,10 +427,10 @@ fun BearerHeadersScreen(
                     newHeaderName = ""
                     newHeaderValue = ""
                     showAddDialog = false
-                }) { Text("Add", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary) }
+                }) { Text(stringResource(R.string.common_add), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary) }
             },
             dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) { Text("Cancel", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant) }
+                TextButton(onClick = { showAddDialog = false }) { Text(stringResource(R.string.action_cancel), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant) }
             }
         )
     }

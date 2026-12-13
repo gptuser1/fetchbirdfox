@@ -52,9 +52,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.fetchbird.android.R
 import org.fetchbird.android.domain.model.ScheduleRules
 import org.fetchbird.android.domain.util.FormatUtils
 import org.fetchbird.android.ui.components.FetchBirdCard
@@ -90,7 +92,7 @@ fun ScheduledRulesScreen(
 
     Scaffold(
         containerColor = FetchbirdTokens.Background,
-        topBar = { FetchbirdStackTopBar(title = "Scheduled downloads", onBack = onBack) }
+        topBar = { FetchbirdStackTopBar(title = stringResource(R.string.settings_scheduled_title), onBack = onBack) }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -117,19 +119,23 @@ fun ScheduledRulesScreen(
                             Icon(Icons.Outlined.NightsStay, contentDescription = null, tint = FetchbirdTokens.Primary, modifier = Modifier.size(FetchBirdIconSizes.Md))
                             Column {
                                 Text(
-                                    text = if (rules.enabled) "Schedule active" else "Schedule disabled",
+                                    text = if (rules.enabled) stringResource(R.string.scheduled_status_active) else stringResource(R.string.scheduled_status_disabled),
                                     style = FetchbirdType.ItemTitle,
                                     color = FetchbirdTokens.OnSurface
                                 )
                                 Text(
-                                    text = "Starts ${FormatUtils.formatHour(rules.startHour)} (${effectiveDuration}h window)",
+                                    text = stringResource(
+                                        R.string.scheduled_starts_at,
+                                        FormatUtils.formatHour(rules.startHour),
+                                        effectiveDuration
+                                    ),
                                     style = FetchbirdType.Supporting,
                                     color = FetchbirdTokens.OnSurfaceVariant
                                 )
                             }
                         }
                         StatusIndicator(
-                            text = if (rules.enabled) "Enabled" else "Off",
+                            text = if (rules.enabled) stringResource(R.string.common_status_enabled) else stringResource(R.string.settings_schedule_off),
                             textColor = if (rules.enabled) FetchbirdTokens.Primary else FetchbirdTokens.OnSurfaceVariant,
                             containerColor = if (rules.enabled) FetchbirdTokens.PrimaryContainer else FetchbirdTokens.SurfaceContainer
                         )
@@ -139,10 +145,10 @@ fun ScheduledRulesScreen(
 
             // Off-Peak Window & Active Days
             item(key = "sched_window", contentType = "group") {
-                SettingsGroup(title = "Time window") {
+                SettingsGroup(title = stringResource(R.string.scheduled_time_window)) {
                     SettingsToggleRow(
-                        title = "Enable off-peak schedule",
-                        subtitle = "Run queued downloads during your chosen hours",
+                        title = stringResource(R.string.scheduled_enable_off_peak),
+                        subtitle = stringResource(R.string.scheduled_enable_off_peak_desc),
                         icon = Icons.Outlined.NightsStay,
                         checked = rules.enabled,
                         onCheckedChange = { rules = rules.copy(enabled = it) }
@@ -154,13 +160,13 @@ fun ScheduledRulesScreen(
                     ) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                             TimeStepperCard(
-                                label = "Start time",
+                                label = stringResource(R.string.scheduled_start_time),
                                 hour = rules.startHour,
                                 onAdjust = { d -> rules = rules.copy(startHour = (rules.startHour + d + 24) % 24) },
                                 modifier = Modifier.weight(1f)
                             )
                             TimeStepperCard(
-                                label = "End time",
+                                label = stringResource(R.string.scheduled_end_time),
                                 hour = rules.endHour,
                                 onAdjust = { d -> rules = rules.copy(endHour = (rules.endHour + d + 24) % 24) },
                                 modifier = Modifier.weight(1f)
@@ -176,8 +182,8 @@ fun ScheduledRulesScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("24-hour timeline", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
-                                Text("${effectiveDuration}h active", style = FetchbirdType.MonoMetricSm, color = FetchbirdTokens.Primary)
+                                Text(stringResource(R.string.scheduled_timeline), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                                Text(stringResource(R.string.scheduled_hours_active, effectiveDuration), style = FetchbirdType.MonoMetricSm, color = FetchbirdTokens.Primary)
                             }
                             BoxWithConstraints(
                                 modifier = Modifier
@@ -214,9 +220,17 @@ fun ScheduledRulesScreen(
                             }
                         }
 
-                        Text("Active days", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                        Text(stringResource(R.string.scheduled_active_days), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { idx, day ->
+                            listOf(
+                                stringResource(R.string.scheduled_day_mon),
+                                stringResource(R.string.scheduled_day_tue),
+                                stringResource(R.string.scheduled_day_wed),
+                                stringResource(R.string.scheduled_day_thu),
+                                stringResource(R.string.scheduled_day_fri),
+                                stringResource(R.string.scheduled_day_sat),
+                                stringResource(R.string.scheduled_day_sun)
+                            ).forEachIndexed { idx, day ->
                                 val bit = 1 shl idx
                                 val active = (rules.activeDaysMask and bit) != 0
                                 Surface(
@@ -248,10 +262,10 @@ fun ScheduledRulesScreen(
 
             // Network Conditions
             item(key = "sched_network", contentType = "group") {
-                SettingsGroup(title = "Network conditions") {
+                SettingsGroup(title = stringResource(R.string.scheduled_network_conditions)) {
                     SettingsToggleRow(
-                        title = "Unmetered Wi-Fi only",
-                        subtitle = "Pause scheduled downloads when on mobile data",
+                        title = stringResource(R.string.scheduled_unmetered_wifi),
+                        subtitle = stringResource(R.string.scheduled_unmetered_wifi_desc),
                         icon = Icons.Outlined.WifiLock,
                         checked = rules.unmeteredWifiOnly,
                         onCheckedChange = { rules = rules.copy(unmeteredWifiOnly = it) }
@@ -261,7 +275,7 @@ fun ScheduledRulesScreen(
                         modifier = Modifier.padding(FetchBirdSpacing.Lg),
                         verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
                     ) {
-                        Text("Allowed Wi-Fi networks", style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
+                        Text(stringResource(R.string.scheduled_allowed_networks), style = FetchbirdType.Supporting, color = FetchbirdTokens.OnSurfaceVariant)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm), verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                             rules.ssidWhitelist.forEach { ssid ->
                                 Surface(
@@ -279,7 +293,7 @@ fun ScheduledRulesScreen(
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Icon(
                                             Icons.Outlined.Close,
-                                            contentDescription = "Remove network $ssid",
+                                            contentDescription = stringResource(R.string.cd_remove_network, ssid),
                                             tint = FetchbirdTokens.OnSurfaceVariant,
                                             modifier = Modifier
                                                 .size(16.dp)
@@ -301,15 +315,15 @@ fun ScheduledRulesScreen(
                                 ) {
                                     Icon(Icons.Outlined.Add, contentDescription = null, tint = FetchbirdTokens.OnPrimaryContainer, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Add Wi-Fi", style = FetchbirdType.Supporting, fontWeight = FontWeight.Medium, color = FetchbirdTokens.OnPrimaryContainer)
+                                    Text(stringResource(R.string.scheduled_add_wifi), style = FetchbirdType.Supporting, fontWeight = FontWeight.Medium, color = FetchbirdTokens.OnPrimaryContainer)
                                 }
                             }
                         }
                     }
                     SettingsDivider()
                     SettingsToggleRow(
-                        title = "VPN protection",
-                        subtitle = "Pause downloads if your VPN connection disconnects",
+                        title = stringResource(R.string.scheduled_vpn_protection),
+                        subtitle = stringResource(R.string.scheduled_vpn_protection_desc),
                         checked = rules.roamVpnGuard,
                         onCheckedChange = { rules = rules.copy(roamVpnGuard = it) }
                     )
@@ -318,10 +332,10 @@ fun ScheduledRulesScreen(
 
             // Battery & Thermal
             item(key = "sched_power", contentType = "group") {
-                SettingsGroup(title = "Battery & thermal") {
+                SettingsGroup(title = stringResource(R.string.scheduled_battery_thermal)) {
                     SettingsToggleRow(
-                        title = "Require charger connected",
-                        subtitle = "Run scheduled queues only while charging",
+                        title = stringResource(R.string.scheduled_require_charger),
+                        subtitle = stringResource(R.string.scheduled_require_charger_desc),
                         icon = Icons.Outlined.BatteryChargingFull,
                         checked = rules.requireCharging,
                         onCheckedChange = { rules = rules.copy(requireCharging = it) }
@@ -332,7 +346,7 @@ fun ScheduledRulesScreen(
                         verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)
                     ) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Minimum battery level", style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
+                            Text(stringResource(R.string.scheduled_min_battery), style = FetchbirdType.ItemTitle, color = FetchbirdTokens.OnSurface)
                             Text("${rules.minBatteryPercent}%", style = FetchbirdType.MonoMetricMd, color = FetchbirdTokens.Primary)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
@@ -345,7 +359,7 @@ fun ScheduledRulesScreen(
                                     onClick = { rules = rules.copy(minBatteryPercent = (rules.minBatteryPercent - 5).coerceAtLeast(5)) },
                                     modifier = Modifier.size(FetchBirdDimensions.MinTouchTarget)
                                 ) {
-                                    Icon(Icons.Outlined.Remove, contentDescription = "Decrease minimum battery")
+                                    Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.cd_decrease_min_battery))
                                 }
                             }
                             LinearProgressIndicator(
@@ -364,15 +378,15 @@ fun ScheduledRulesScreen(
                                     onClick = { rules = rules.copy(minBatteryPercent = (rules.minBatteryPercent + 5).coerceAtMost(80)) },
                                     modifier = Modifier.size(FetchBirdDimensions.MinTouchTarget)
                                 ) {
-                                    Icon(Icons.Outlined.Add, contentDescription = "Increase minimum battery")
+                                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.cd_increase_min_battery))
                                 }
                             }
                         }
                     }
                     SettingsDivider()
                     SettingsToggleRow(
-                        title = "Thermal protection",
-                        subtitle = "Slow downloads if device temperature exceeds 40°C",
+                        title = stringResource(R.string.scheduled_thermal_protection),
+                        subtitle = stringResource(R.string.scheduled_thermal_protection_desc),
                         checked = rules.thermalProtection,
                         onCheckedChange = { rules = rules.copy(thermalProtection = it) }
                     )
@@ -381,12 +395,13 @@ fun ScheduledRulesScreen(
 
             // Save Actions
             item(key = "sched_actions", contentType = "actions") {
+                val savedFeedback = stringResource(R.string.scheduled_feedback_saved)
                 Column(verticalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                     FetchBirdCard(contentPadding = PaddingValues(FetchBirdSpacing.Md)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(FetchBirdSpacing.Sm)) {
                             Icon(Icons.Outlined.Info, contentDescription = null, tint = FetchbirdTokens.OnSurfaceVariant, modifier = Modifier.size(18.dp))
                             Text(
-                                "Uses Android JobScheduler User-Initiated Data Transfers for reliable background execution.",
+                                stringResource(R.string.scheduled_job_note),
                                 style = FetchbirdType.Supporting,
                                 color = FetchbirdTokens.OnSurfaceVariant
                             )
@@ -403,16 +418,16 @@ fun ScheduledRulesScreen(
                     }
 
                     PrimaryButton(
-                        text = "Save schedule",
+                        text = stringResource(R.string.scheduled_action_save),
                         onClick = {
                             onSaveRules(rules)
-                            feedback = "Schedule saved"
+                            feedback = savedFeedback
                         },
                         icon = Icons.Outlined.CheckCircle,
                         modifier = Modifier.fillMaxWidth()
                     )
                     SecondaryButton(
-                        text = "Check rules",
+                        text = stringResource(R.string.scheduled_action_check),
                         onClick = { feedback = onCheckRules(rules) },
                         icon = Icons.Outlined.PlayArrow,
                         modifier = Modifier.fillMaxWidth()
@@ -426,7 +441,7 @@ fun ScheduledRulesScreen(
         AlertDialog(
             onDismissRequest = { showAddSsid = false },
             containerColor = FetchbirdTokens.Surface,
-            title = { Text("Add Wi-Fi network", style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface) },
+            title = { Text(stringResource(R.string.scheduled_add_wifi_title), style = FetchbirdType.SectionHeading, color = FetchbirdTokens.OnSurface) },
             text = {
                 BasicTextField(
                     value = newSsid,
@@ -450,11 +465,11 @@ fun ScheduledRulesScreen(
                     }
                     newSsid = ""
                     showAddSsid = false
-                }) { Text("Add", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary) }
+                }) { Text(stringResource(R.string.common_add), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.Primary) }
             },
             dismissButton = {
                 TextButton(onClick = { showAddSsid = false }) {
-                    Text("Cancel", style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant)
+                    Text(stringResource(R.string.action_cancel), style = FetchbirdType.ButtonLabel, color = FetchbirdTokens.OnSurfaceVariant)
                 }
             }
         )
@@ -482,7 +497,7 @@ private fun TimeStepperCard(label: String, hour: Int, onAdjust: (Int) -> Unit, m
                     onClick = { onAdjust(-1) },
                     modifier = Modifier.size(FetchBirdDimensions.MinTouchTarget)
                 ) {
-                    Icon(Icons.Outlined.Remove, contentDescription = "Earlier hour", tint = FetchbirdTokens.OnSurface)
+                    Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.cd_earlier_hour), tint = FetchbirdTokens.OnSurface)
                 }
             }
             Surface(
@@ -494,7 +509,7 @@ private fun TimeStepperCard(label: String, hour: Int, onAdjust: (Int) -> Unit, m
                     onClick = { onAdjust(1) },
                     modifier = Modifier.size(FetchBirdDimensions.MinTouchTarget)
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = "Later hour", tint = FetchbirdTokens.OnSurface)
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.cd_later_hour), tint = FetchbirdTokens.OnSurface)
                 }
             }
         }
