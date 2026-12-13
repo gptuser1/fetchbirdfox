@@ -2,9 +2,9 @@
 
 <img src="android/app/src/main/res/drawable/ic_fetchbird_brand.png" alt="FetchBird logo" width="96" />
 
-# FetchBird
+# FetchBirdfox
 
-**Open-source, privacy-first Android download manager powered by a multi-connection Rust engine, Jetpack Compose UI, SAF storage, BitTorrent (`aria2c`), and `yt-dlp`/FFmpeg.**
+**Open-source, privacy-first Android download manager powered by a multi-connection Rust engine, Jetpack Compose UI, SAF storage, BitTorrent (`aria2c`), and `yt-dlp`/FFmpeg. A personal fork of [FetchBird](https://github.com/sifatmusfique/FetchBird).**
 
 [![CI](https://github.com/sifatmusfique/FetchBird/actions/workflows/ci.yml/badge.svg)](https://github.com/sifatmusfique/FetchBird/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/sifatmusfique/FetchBird?label=Release&color=0F766E&style=flat-square)](https://github.com/sifatmusfique/FetchBird/releases/latest)
@@ -176,4 +176,4 @@ Start by reading the [Contributing Guide](CONTRIBUTING.md), checking open [Issue
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Security Policy](SECURITY.md)
 - [Design System](docs/DESIGN_SYSTEM.md) · [UI/UX Redesign Tracker](docs/UI_UX_REDESIGN.md) · [Technical Specs](docs/specs/readme.md)
-- **License:** [Apache License, Version 2.0](LICENSE). Bundled fonts follow the SIL Open Font License ([Inter](docs/licenses/INTER_OFL.txt), [Manrope](docs/licenses/MANROPE_OFL.txt), [JetBrains Mono](docs/licenses/JETBRAINS_MONO_OFL.txt)).
+- **License:** FetchBirdfox is a fork of [FetchBird](https://github.com/sifatmusfique/FetchBird), licensed under the [Apache License 2.0](LICENSE). Bundled fonts follow the SIL Open Font License ([Inter](docs/licenses/INTER_OFL.txt), [Manrope](docs/licenses/MANROPE_OFL.txt), [JetBrains Mono](docs/licenses/JETBRAINS_MONO_OFL.txt)).
