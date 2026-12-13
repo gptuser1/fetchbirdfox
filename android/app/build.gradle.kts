@@ -33,7 +33,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "org.fetchbird.android"
+        applicationId = "org.fetchbird.android.forkbyfox"
         minSdk = 29
         targetSdk = 35
         versionCode = 11
